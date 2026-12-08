@@ -6,7 +6,7 @@ import { buildPrompt, RESPONSE_SCHEMA } from "../src/core/prompt.js";
 import { buildReview } from "../src/core/verifier.js";
 import { MAX_INPUT_CHARS } from "../src/core/rules.js";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 25000;
 
 async function callGemini(request) {
