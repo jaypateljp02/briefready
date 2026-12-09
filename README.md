@@ -23,7 +23,7 @@ The AI (Google Gemini) only *suggests* items. Plain JavaScript in `src/core/veri
 2. **Vague-word downgrade.** A "Confirmed" deadline or budget whose only evidence is a vague word (e.g. "quickly", "affordable") is downgraded to Unclear.
 3. **Vague-word rules.** Fixed rules flag about 35 vague words and phrases even if the AI missed them.
 4. **Missing fields.** Every required brief field the request never mentions is added as Missing.
-5. **Fallback.** If Gemini fails twice, the app still returns a rule-only review with a warning, so it never breaks.
+5. **Fallback.** If Google reports high demand or times out, the API retries on a second Gemini model within a 28-second budget. If every attempt fails, the app still returns a rule-only review with a warning, so it never breaks.
 
 This also protects against prompt injection: text inside a request cannot make the AI create Confirmed items, because confirmation depends on the verifier, not the model.
 
@@ -42,7 +42,7 @@ Review JSON: items, fields, checklist, questions, counts, spans
 
 | Path | Purpose |
 |---|---|
-| `api/analyze.js` | Serverless function: Gemini call, retry, rule-only fallback |
+| `api/analyze.js` | Serverless function: Gemini call, model fallback, rate limit, rule-only fallback |
 | `src/core/verifier.js` | Quote matching, vague-word detection, brief, checklist, questions, Markdown |
 | `src/core/rules.js` | Brief fields and vague-word list |
 | `src/core/prompt.js` | Gemini prompt and response schema |
@@ -69,9 +69,11 @@ npx vercel login
 npx vercel dev
 ```
 
-Set `GEMINI_API_KEY` in your environment (or in Vercel → Settings → Environment Variables). Optionally set `GEMINI_MODEL`; the default is `gemini-3.5-flash-lite`.
+Set `GEMINI_API_KEY` in your environment (or in Vercel → Settings → Environment Variables). By default the API uses `gemini-3.1-flash-lite` and falls back to `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to force a single model.
+
+The API allows 10 requests per minute per visitor to protect the Gemini quota.
 
 ## AI disclosure
 
-- **In the product:** Google Gemini (`gemini-3.5-flash-lite`) proposes review items and questions. Its output is always checked by the rule-based verifier before anything is shown as Confirmed.
+- **In the product:** Google Gemini (`gemini-3.1-flash-lite`, with `gemini-3.5-flash-lite` as fallback) proposes review items and questions. Its output is always checked by the rule-based verifier before anything is shown as Confirmed.
 - **In development:** Claude (Anthropic) helped write the verifier core, the API function, the tests and the React frontend. All code was reviewed, tested, and run in a browser before release.

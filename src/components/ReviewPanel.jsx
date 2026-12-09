@@ -45,8 +45,9 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
       )}
       {counts.unverified > 0 && (
         <p className="mb-4 text-sm text-slate-500">
-          {counts.unverified} AI suggestion{counts.unverified > 1 ? "s" : ""} were downgraded because{" "}
-          {counts.unverified > 1 ? "their quotes were" : "its quote was"} not found in the request.
+          {counts.unverified === 1
+            ? "1 AI suggestion was downgraded because its quote was not found in the request."
+            : `${counts.unverified} AI suggestions were downgraded because their quotes were not found in the request.`}
         </p>
       )}
 
