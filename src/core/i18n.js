@@ -8,6 +8,7 @@ const STRINGS = {
   en: {
     // Client page
     pageTitle: "Questions about your project: {title}",
+    pageTitleGeneric: "Questions about your project",
     intro: "Please answer what you can. Short, specific answers help most (dates, amounts, page names).",
     answerLabel: "Your answer to question {n}",
     placeholder: "Type your answer",

@@ -5,10 +5,17 @@ import BriefEditor from "./BriefEditor.jsx";
 import ChecklistEditor from "./ChecklistEditor.jsx";
 import QuestionsEditor from "./QuestionsEditor.jsx";
 import CopyBar from "./CopyBar.jsx";
+import SharePanel from "./SharePanel.jsx";
 
 const TABS = ["Review", "Brief", "Checklist", "Questions"];
 
-export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, onNewRequest }) {
+// Short project name shown to the client, e.g. "Website for bakery".
+function projectTitle(fields) {
+  const d = fields.find((f) => f.id === "deliverable");
+  return d && d.status === "Confirmed" && d.value !== "To be confirmed" ? d.value.slice(0, 80) : "";
+}
+
+export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, onNewRequest, share, link }) {
   const [activeTab, setActiveTab] = useState("Review");
   const [focused, setFocused] = useState(null);
 
@@ -41,6 +48,21 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
       {warning && (
         <div role="status" className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
           {warning}
+        </div>
+      )}
+      {share && (
+        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+          <span>
+            <span className="font-semibold">
+              Client answered {link.progress.answered} of {link.progress.total} · {link.progress.confirmed} confirmed
+            </span>
+            <span className="text-green-800"> · {link.status}</span>
+          </span>
+          {activeTab !== "Questions" && (
+            <button type="button" onClick={() => setActiveTab("Questions")} className="font-medium underline">
+              See answers
+            </button>
+          )}
         </div>
       )}
       {counts.unverified > 0 && (
@@ -87,11 +109,16 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
           {activeTab === "Brief" && (
             <BriefEditor
               fields={fields}
-              onChange={(id, value) => setFields(fields.map((f) => (f.id === id ? { ...f, value } : f)))}
+              onChange={(id, value) => setFields((prev) => prev.map((f) => (f.id === id ? { ...f, value } : f)))}
             />
           )}
           {activeTab === "Checklist" && <ChecklistEditor checklist={checklist} onChange={setChecklist} />}
-          {activeTab === "Questions" && <QuestionsEditor questions={questions} onChange={setQuestions} />}
+          {activeTab === "Questions" && (
+            <>
+              <QuestionsEditor questions={questions} onChange={setQuestions} />
+              <SharePanel share={share} questions={questions} title={projectTitle(fields)} link={link} />
+            </>
+          )}
         </section>
       </div>
 

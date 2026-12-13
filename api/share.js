@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: `Each question must be under ${MAX_QUESTION_CHARS} characters.` });
   }
 
-  const title = String(body.title || "").trim().slice(0, MAX_TITLE_CHARS) || "your project";
+  const title = String(body.title || "").trim().slice(0, MAX_TITLE_CHARS); // may be empty: the page then shows a generic heading
   const language = isLanguage(body.language) ? body.language : "en";
 
   try {

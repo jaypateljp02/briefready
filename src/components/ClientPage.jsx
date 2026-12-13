@@ -24,7 +24,7 @@ export default function ClientPage({ id }) {
       setBrief(data);
       setDrafts(Object.fromEntries(data.questions.map((q) => [q.qid, data.answers?.[q.qid]?.text || ""])));
       setState("ready");
-      document.title = t(data.language, "pageTitle", { title: data.title });
+      document.title = data.title ? t(data.language, "pageTitle", { title: data.title }) : t(data.language, "pageTitleGeneric");
     } catch {
       setState("error");
     }
@@ -86,7 +86,7 @@ export default function ClientPage({ id }) {
 
   return (
     <Shell>
-      <h1 className="mb-2 text-2xl font-bold leading-tight text-slate-900">{tr("pageTitle", { title: brief.title })}</h1>
+      <h1 className="mb-2 text-2xl font-bold leading-tight text-slate-900">{brief.title ? tr("pageTitle", { title: brief.title }) : tr("pageTitleGeneric")}</h1>
       <p className="mb-3 text-slate-600">{tr("intro")}</p>
       <p className="mb-5 text-sm font-medium text-slate-700" aria-live="polite">
         {answered === total ? tr("allDone") : tr("progress", { answered, total })}

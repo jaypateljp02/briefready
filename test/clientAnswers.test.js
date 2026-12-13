@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyClientAnswers, answerProgress, PLACEHOLDER } from "../src/core/clientAnswers.js";
+import { toMarkdown } from "../src/core/verifier.js";
 
 const fields = [
   { id: "deliverable", label: "What is being built", status: "Confirmed", value: "Website for bakery" },
@@ -63,6 +64,13 @@ test("a value confirmed by the request is kept when the client adds to it", () =
   const qs = [{ qid: "q1", field: "deliverable", question: "Anything else to build?" }];
   const r = applyClientAnswers({ fields, checklist, questions: qs, answers: { q1: ans("plus an online order form", "Confirmed", 100) } });
   assert.equal(r.fields[0].value, "Website for bakery; plus an online order form");
+});
+
+test("markdown export marks client answers", () => {
+  const r = applyClientAnswers({ fields, checklist, questions, answers: { q1: ans("20 January", "Confirmed", 1), q2: ans("tight", "Unclear", 2) } });
+  const md = toMarkdown({ request: "x", items: [], fields: r.fields, checklist: r.checklist, questions: [] });
+  assert.match(md, /\*\*Deadline:\*\* 20 January \(client answer\)/);
+  assert.match(md, /\*\*Budget:\*\* To be confirmed \(client said "tight", still unclear\)/);
 });
 
 test("progress counts answered and confirmed", () => {
