@@ -7,7 +7,9 @@
     <title>BriefReady</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app's JavaScript has loaded, so a slow network never shows a blank page. -->
+    <div id="root"><p style="font-family: system-ui, sans-serif; color: #64748b; padding: 24px 16px; max-width: 36rem; margin: 0 auto">Loading…</p></div>
+    <noscript><p style="font-family: system-ui, sans-serif; padding: 16px">BriefReady needs JavaScript. Please turn it on and reload.</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

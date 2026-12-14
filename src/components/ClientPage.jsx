@@ -4,18 +4,33 @@ import { useEffect, useState } from "react";
 import { t } from "../core/i18n.js";
 import { MAX_ANSWER_CHARS } from "../core/answers.js";
 
+// A request that takes longer than this is stopped, and the client gets "Try again".
+const TIMEOUT_MS = 15000;
+
+// fetch() with a time limit, so a stalled network never leaves the page waiting forever.
+async function fetchWithTimeout(url, options = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default function ClientPage({ id }) {
   const [state, setState] = useState("loading"); // loading | ready | expired | error
   const [data, setData] = useState(null);
   const [drafts, setDrafts] = useState({});
   const [saving, setSaving] = useState({});
   const [saveError, setSaveError] = useState({});
+  const [attempt, setAttempt] = useState(0); // "Try again" bumps this to reload
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`/api/brief?id=${encodeURIComponent(id)}`);
+        const res = await fetchWithTimeout(`/api/brief?id=${encodeURIComponent(id)}`);
         if (cancelled) return;
         if (res.status === 404) return setState("expired");
         if (!res.ok) return setState("error");
@@ -30,7 +45,12 @@ export default function ClientPage({ id }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, attempt]);
+
+  const retry = () => {
+    setState("loading");
+    setAttempt((n) => n + 1);
+  };
 
   const lang = data?.language || "en";
 
@@ -40,7 +60,7 @@ export default function ClientPage({ id }) {
     setSaving((s) => ({ ...s, [qid]: true }));
     setSaveError((e) => ({ ...e, [qid]: null }));
     try {
-      const res = await fetch("/api/answer", {
+      const res = await fetchWithTimeout("/api/answer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, qid, text }),
@@ -69,7 +89,18 @@ export default function ClientPage({ id }) {
     );
   }
   if (state === "error") {
-    return <Shell lang={lang}><p role="alert" className="text-red-700">{t(lang, "client.error.load")}</p></Shell>;
+    return (
+      <Shell lang={lang}>
+        <p role="alert" className="text-red-700">{t(lang, "client.error.load")}</p>
+        <button
+          type="button"
+          onClick={retry}
+          className="mt-4 min-h-11 rounded-md bg-slate-900 px-5 text-base font-semibold text-white hover:bg-slate-800"
+        >
+          {t(lang, "client.retry")}
+        </button>
+      </Shell>
+    );
   }
 
   const answers = data.answers || {};
