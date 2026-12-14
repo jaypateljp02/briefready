@@ -84,6 +84,6 @@ test("very long answers are cut to the limit before checking", () => {
 
 test("i18n: fills variables and falls back to English", () => {
   assert.equal(t("en", "client.title", { title: "Bakery site" }), "Questions about your project: Bakery site");
-  assert.equal(t("hi", "client.save"), "Save");
+  assert.equal(t("xx", "client.save"), "Save");
   assert.equal(t("en", "no.such.key"), "no.such.key");
 });

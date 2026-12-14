@@ -1,7 +1,8 @@
 // All text shown on the client answer page, plus the reasons verifyAnswer gives.
-// English only for now; Hindi ("hi") and Marathi ("mr") are added in Improvement 3.
+// English, plus DRAFT Hindi ("hi") and Marathi ("mr") waiting for Jay's review.
 // t(lang, key, vars) falls back to English when a language or key is missing.
 
+// Hindi and Marathi are switched on only after the review (no UI uses them yet).
 export const LANGUAGES = ["en"];
 
 const STRINGS = {
@@ -35,7 +36,153 @@ const STRINGS = {
     "reason.need_pages": "Please list the pages or give a number, e.g. Home, Menu, Contact.",
     "reason.too_short": "Please add a little more detail.",
   },
+
+  // DRAFT Hindi and Marathi: Jay checks every line in docs/LANGUAGE_REVIEW.md before release.
+  hi: {
+    "client.title": "आपके प्रोजेक्ट के बारे में सवाल: {title}",
+    "client.intro": "कृपया जितना हो सके साफ़-साफ़ जवाब दें। हर जवाब सेव करते ही जाँचा जाता है।",
+    "client.placeholder": "अपना जवाब लिखें",
+    "client.save": "सेव करें",
+    "client.update": "जवाब बदलें",
+    "client.saving": "सेव हो रहा है…",
+    "client.ok": "साफ़ है, धन्यवाद",
+    "client.more": "क्या आप थोड़ा और साफ़ बता सकते हैं?",
+    "client.progress": "{total} में से {done} सवालों के जवाब दिए गए",
+    "client.allDone": "सब हो गया, धन्यवाद! आप यह पेज बंद कर सकते हैं। आप अब भी कोई जवाब बदल सकते हैं।",
+    "client.privacy": "आपके जवाब सिर्फ़ उसी व्यक्ति को दिखेंगे जिसने यह लिंक भेजा है, और 7 दिन बाद अपने-आप मिटा दिए जाते हैं।",
+    "client.loading": "सवाल लोड हो रहे हैं…",
+    "client.expired.title": "इस लिंक की समय-सीमा खत्म हो गई है",
+    "client.expired.body": "लिंक 7 दिन तक काम करते हैं। कृपया भेजने वाले से नया लिंक माँगें।",
+    "client.closed": "भेजने वाले ने यह लिंक बंद कर दिया है, इसलिए अब जवाब बदले नहीं जा सकते।",
+    "client.error.load": "सवाल लोड नहीं हुए। शायद आपका इंटरनेट धीमा है। कृपया फिर से कोशिश करें।",
+    "client.retry": "फिर से कोशिश करें",
+    "client.error.save": "सेव नहीं हो पाया। कृपया इंटरनेट चेक करके फिर से कोशिश करें।",
+    "client.tooLong": "कृपया जवाब {max} अक्षरों से छोटा रखें।",
+    "client.footer": "BriefReady से बनाया गया",
+
+    "reason.ok": "जवाब साफ़ है।",
+    "reason.no_answer": "अभी तक साफ़ जवाब नहीं मिला।",
+    "reason.vague": "\"{term}\" का मतलब हर किसी के लिए अलग हो सकता है।",
+    "reason.need_date": "कृपया पक्की तारीख बताएँ, जैसे 20 जनवरी।",
+    "reason.need_amount": "कृपया रकम बताएँ, जैसे ₹15,000 या ₹10k–₹20k।",
+    "reason.need_pages": "कृपया पेजों के नाम या उनकी संख्या बताएँ, जैसे Home, Menu, Contact।",
+    "reason.too_short": "कृपया थोड़ा और विस्तार से बताएँ।",
+  },
+  mr: {
+    "client.title": "तुमच्या प्रोजेक्टबद्दल प्रश्न: {title}",
+    "client.intro": "कृपया शक्य तितकं स्पष्ट उत्तर द्या. प्रत्येक उत्तर सेव्ह करताच तपासलं जातं.",
+    "client.placeholder": "तुमचं उत्तर लिहा",
+    "client.save": "सेव्ह करा",
+    "client.update": "उत्तर बदला",
+    "client.saving": "सेव्ह होत आहे…",
+    "client.ok": "स्पष्ट आहे, धन्यवाद",
+    "client.more": "तुम्ही थोडं अजून स्पष्ट सांगू शकाल का?",
+    "client.progress": "{total} पैकी {done} प्रश्नांची उत्तरं दिली",
+    "client.allDone": "सगळं झालं, धन्यवाद! तुम्ही हे पेज बंद करू शकता. तुम्ही अजूनही उत्तर बदलू शकता.",
+    "client.privacy": "तुमची उत्तरं फक्त ही लिंक पाठवणाऱ्या व्यक्तीलाच दिसतील आणि 7 दिवसांनंतर आपोआप हटवली जातात.",
+    "client.loading": "प्रश्न लोड होत आहेत…",
+    "client.expired.title": "या लिंकची मुदत संपली आहे",
+    "client.expired.body": "लिंक 7 दिवस चालते. कृपया पाठवणाऱ्याकडून नवीन लिंक मागा.",
+    "client.closed": "पाठवणाऱ्याने ही लिंक बंद केली आहे, त्यामुळे आता उत्तरं बदलता येणार नाहीत.",
+    "client.error.load": "प्रश्न लोड झाले नाहीत. कदाचित तुमचं इंटरनेट हळू आहे. कृपया पुन्हा प्रयत्न करा.",
+    "client.retry": "पुन्हा प्रयत्न करा",
+    "client.error.save": "सेव्ह झालं नाही. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा.",
+    "client.tooLong": "कृपया उत्तर {max} अक्षरांपेक्षा लहान ठेवा.",
+    "client.footer": "BriefReady वापरून बनवलं",
+
+    "reason.ok": "उत्तर स्पष्ट आहे.",
+    "reason.no_answer": "अजून स्पष्ट उत्तर मिळालं नाही.",
+    "reason.vague": "\"{term}\" याचा अर्थ प्रत्येकासाठी वेगळा असू शकतो.",
+    "reason.need_date": "कृपया नक्की तारीख सांगा, उदा. 20 जानेवारी.",
+    "reason.need_amount": "कृपया रक्कम सांगा, उदा. ₹15,000 किंवा ₹10k–₹20k.",
+    "reason.need_pages": "कृपया पेजची नावं किंवा संख्या सांगा, उदा. Home, Menu, Contact.",
+    "reason.too_short": "कृपया थोडं अजून सविस्तर सांगा.",
+  },
 };
+
+// Template question for each brief field, in each language (DRAFT hi/mr).
+export const FIELD_QUESTIONS = {
+  deliverable: {
+    en: "What exactly should be delivered (website, app, design, other)?",
+    hi: "आपको ठीक-ठीक क्या चाहिए (वेबसाइट, ऐप, डिज़ाइन या कुछ और)?",
+    mr: "तुम्हाला नक्की काय हवं आहे (वेबसाइट, ॲप, डिझाइन की आणखी काही)?",
+  },
+  pages: {
+    en: "Which pages or screens do you need?",
+    hi: "आपको कौन-कौन से पेज या स्क्रीन चाहिए?",
+    mr: "तुम्हाला कोणती पेजेस किंवा स्क्रीन हव्या आहेत?",
+  },
+  features: {
+    en: "What should users be able to do (e.g. contact form, booking, payments, login)?",
+    hi: "वेबसाइट पर लोग क्या-क्या कर सकें (जैसे कॉन्टैक्ट फ़ॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
+    mr: "वेबसाइटवर लोकांना काय काय करता यायला हवं (उदा. संपर्क फॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
+  },
+  design: {
+    en: "Can you share 1-2 websites or apps whose look you like?",
+    hi: "क्या आप 1-2 ऐसी वेबसाइट या ऐप बता सकते हैं जिनका लुक आपको पसंद है?",
+    mr: "तुम्हाला ज्यांचा लूक आवडतो अशा 1-2 वेबसाइट किंवा ॲप सांगू शकाल का?",
+  },
+  content: {
+    en: "Who will provide the text, images and logo?",
+    hi: "टेक्स्ट, फ़ोटो और लोगो कौन देगा?",
+    mr: "मजकूर, फोटो आणि लोगो कोण देणार?",
+  },
+  deadline: {
+    en: "What exact date do you need this delivered or live by?",
+    hi: "आपको यह किस तारीख तक तैयार या लाइव चाहिए?",
+    mr: "तुम्हाला हे कोणत्या तारखेपर्यंत तयार किंवा लाइव्ह हवं आहे?",
+  },
+  budget: {
+    en: "What budget range do you have in mind?",
+    hi: "आपका बजट लगभग कितना है?",
+    mr: "तुमचं बजेट साधारण किती आहे?",
+  },
+  done: {
+    en: "What counts as finished: design only, a live site, hosting and domain, handover or training?",
+    hi: "काम पूरा कब माना जाएगा: सिर्फ़ डिज़ाइन, लाइव साइट, होस्टिंग और डोमेन, हैंडओवर या ट्रेनिंग?",
+    mr: "काम पूर्ण कधी मानायचं: फक्त डिझाइन, लाइव्ह साइट, होस्टिंग आणि डोमेन, हँडओव्हर की ट्रेनिंग?",
+  },
+  other: {
+    en: "Are there any other requirements or limits we should know about?",
+    hi: "क्या कोई और ज़रूरत या शर्त है जो हमें पता होनी चाहिए?",
+    mr: "आम्हाला माहीत असायला हवी अशी आणखी काही गरज किंवा अट आहे का?",
+  },
+};
+
+// Question about a vague word, by the field it belongs to. {term} = the client's own word.
+export const VAGUE_QUESTIONS = {
+  deadline: {
+    en: "When you say \"{term}\", what exact date do you need it by?",
+    hi: "\"{term}\" से आपका मतलब किस तारीख तक है?",
+    mr: "\"{term}\" म्हणजे नक्की कोणत्या तारखेपर्यंत?",
+  },
+  budget: {
+    en: "What is the exact budget range?",
+    hi: "आपका बजट ठीक-ठीक कितना है?",
+    mr: "तुमचं बजेट नक्की किती आहे?",
+  },
+  design: {
+    en: "What does \"{term}\" mean to you? Can you share 1-2 sites whose look you like?",
+    hi: "\"{term}\" से आपका क्या मतलब है? क्या आप 1-2 ऐसी साइट बता सकते हैं जिनका लुक आपको पसंद है?",
+    mr: "\"{term}\" म्हणजे तुम्हाला नक्की काय अपेक्षित आहे? तुम्हाला आवडणाऱ्या 1-2 साइट सांगू शकाल का?",
+  },
+  features: {
+    en: "Which features are included in \"{term}\"?",
+    hi: "\"{term}\" में कौन-कौन से फ़ीचर शामिल हैं?",
+    mr: "\"{term}\" मध्ये कोणते फीचर्स येतात?",
+  },
+  other: {
+    en: "What exactly, or how many exactly, when you say \"{term}\"?",
+    hi: "\"{term}\" से आपका मतलब ठीक-ठीक कितना या क्या है?",
+    mr: "\"{term}\" म्हणजे नक्की किती किंवा काय?",
+  },
+};
+
+// Template question in a language: about a vague word if given, otherwise about the field.
+export function templateQuestion(lang, field, term) {
+  const table = term ? VAGUE_QUESTIONS[field] || VAGUE_QUESTIONS.other : FIELD_QUESTIONS[field] || FIELD_QUESTIONS.other;
+  return (table[lang] || table.en).replace("{term}", term || "");
+}
 
 export function t(lang, key, vars = {}) {
   const text = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;

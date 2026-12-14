@@ -1,0 +1,123 @@
+# Language review: Hindi, Marathi and Hinglish (draft)
+
+**Status:** draft for Jay to check. These words and sentences are on the local branch `language-draft` and are **not deployed**.
+Nothing here is shown to clients until the review is done.
+
+**How to review:** in the last column write ✓ if the row is right, or write the correction. Also check that the tone is polite and natural for a small-business client.
+`{title}`, `{term}`, `{done}`, `{total}`, `{max}` are filled in by the app: keep them as they are.
+
+This file is generated from the code (`src/core/i18n.js`, `src/core/rules.js`, `src/core/answers.js`), so it shows exactly what the app would use.
+
+## 1. Client answer page
+
+| Key | English | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- |
+| title | Questions about your project: {title} | आपके प्रोजेक्ट के बारे में सवाल: {title} | तुमच्या प्रोजेक्टबद्दल प्रश्न: {title} |  |
+| intro | Please answer as clearly as you can. Each answer is checked as soon as you save it. | कृपया जितना हो सके साफ़-साफ़ जवाब दें। हर जवाब सेव करते ही जाँचा जाता है। | कृपया शक्य तितकं स्पष्ट उत्तर द्या. प्रत्येक उत्तर सेव्ह करताच तपासलं जातं. |  |
+| placeholder | Type your answer | अपना जवाब लिखें | तुमचं उत्तर लिहा |  |
+| save | Save | सेव करें | सेव्ह करा |  |
+| update | Update answer | जवाब बदलें | उत्तर बदला |  |
+| saving | Saving… | सेव हो रहा है… | सेव्ह होत आहे… |  |
+| ok | Clear, thank you | साफ़ है, धन्यवाद | स्पष्ट आहे, धन्यवाद |  |
+| more | Could you be more specific? | क्या आप थोड़ा और साफ़ बता सकते हैं? | तुम्ही थोडं अजून स्पष्ट सांगू शकाल का? |  |
+| progress | {done} of {total} answered | {total} में से {done} सवालों के जवाब दिए गए | {total} पैकी {done} प्रश्नांची उत्तरं दिली |  |
+| allDone | All done, thank you! You can close this page. You can still change an answer. | सब हो गया, धन्यवाद! आप यह पेज बंद कर सकते हैं। आप अब भी कोई जवाब बदल सकते हैं। | सगळं झालं, धन्यवाद! तुम्ही हे पेज बंद करू शकता. तुम्ही अजूनही उत्तर बदलू शकता. |  |
+| privacy | Your answers are shared only with the person who sent this link and are deleted automatically after 7 days. | आपके जवाब सिर्फ़ उसी व्यक्ति को दिखेंगे जिसने यह लिंक भेजा है, और 7 दिन बाद अपने-आप मिटा दिए जाते हैं। | तुमची उत्तरं फक्त ही लिंक पाठवणाऱ्या व्यक्तीलाच दिसतील आणि 7 दिवसांनंतर आपोआप हटवली जातात. |  |
+| loading | Loading questions… | सवाल लोड हो रहे हैं… | प्रश्न लोड होत आहेत… |  |
+| expired.title | This link has expired | इस लिंक की समय-सीमा खत्म हो गई है | या लिंकची मुदत संपली आहे |  |
+| expired.body | Links work for 7 days. Please ask the person who sent it for a new one. | लिंक 7 दिन तक काम करते हैं। कृपया भेजने वाले से नया लिंक माँगें। | लिंक 7 दिवस चालते. कृपया पाठवणाऱ्याकडून नवीन लिंक मागा. |  |
+| closed | The sender has closed this link, so answers can no longer be changed. | भेजने वाले ने यह लिंक बंद कर दिया है, इसलिए अब जवाब बदले नहीं जा सकते। | पाठवणाऱ्याने ही लिंक बंद केली आहे, त्यामुळे आता उत्तरं बदलता येणार नाहीत. |  |
+| error.load | The questions did not load. Your connection may be slow. Please try again. | सवाल लोड नहीं हुए। शायद आपका इंटरनेट धीमा है। कृपया फिर से कोशिश करें। | प्रश्न लोड झाले नाहीत. कदाचित तुमचं इंटरनेट हळू आहे. कृपया पुन्हा प्रयत्न करा. |  |
+| retry | Try again | फिर से कोशिश करें | पुन्हा प्रयत्न करा |  |
+| error.save | Could not save. Please check your connection and try again. | सेव नहीं हो पाया। कृपया इंटरनेट चेक करके फिर से कोशिश करें। | सेव्ह झालं नाही. कृपया इंटरनेट तपासून पुन्हा प्रयत्न करा. |  |
+| tooLong | Please keep your answer under {max} characters. | कृपया जवाब {max} अक्षरों से छोटा रखें। | कृपया उत्तर {max} अक्षरांपेक्षा लहान ठेवा. |  |
+| footer | Made with BriefReady | BriefReady से बनाया गया | BriefReady वापरून बनवलं |  |
+
+## 2. Feedback after the client saves an answer
+
+Shown after "Could you be more specific?" when an answer is not clear enough.
+
+| Reason | English | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- |
+| ok | Clear answer. | जवाब साफ़ है। | उत्तर स्पष्ट आहे. |  |
+| no_answer | No clear answer yet. | अभी तक साफ़ जवाब नहीं मिला। | अजून स्पष्ट उत्तर मिळालं नाही. |  |
+| vague | "{term}" can mean different things to different people. | "{term}" का मतलब हर किसी के लिए अलग हो सकता है। | "{term}" याचा अर्थ प्रत्येकासाठी वेगळा असू शकतो. |  |
+| need_date | Please give an exact date, e.g. 20 January. | कृपया पक्की तारीख बताएँ, जैसे 20 जनवरी। | कृपया नक्की तारीख सांगा, उदा. 20 जानेवारी. |  |
+| need_amount | Please give an amount, e.g. ₹15,000 or ₹10k–₹20k. | कृपया रकम बताएँ, जैसे ₹15,000 या ₹10k–₹20k। | कृपया रक्कम सांगा, उदा. ₹15,000 किंवा ₹10k–₹20k. |  |
+| need_pages | Please list the pages or give a number, e.g. Home, Menu, Contact. | कृपया पेजों के नाम या उनकी संख्या बताएँ, जैसे Home, Menu, Contact। | कृपया पेजची नावं किंवा संख्या सांगा, उदा. Home, Menu, Contact. |  |
+| too_short | Please add a little more detail. | कृपया थोड़ा और विस्तार से बताएँ। | कृपया थोडं अजून सविस्तर सांगा. |  |
+
+## 3. Questions for each brief field
+
+| Field | English | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- |
+| What is being built | What exactly should be delivered (website, app, design, other)? | आपको ठीक-ठीक क्या चाहिए (वेबसाइट, ऐप, डिज़ाइन या कुछ और)? | तुम्हाला नक्की काय हवं आहे (वेबसाइट, ॲप, डिझाइन की आणखी काही)? |  |
+| Pages or screens | Which pages or screens do you need? | आपको कौन-कौन से पेज या स्क्रीन चाहिए? | तुम्हाला कोणती पेजेस किंवा स्क्रीन हव्या आहेत? |  |
+| Features | What should users be able to do (e.g. contact form, booking, payments, login)? | वेबसाइट पर लोग क्या-क्या कर सकें (जैसे कॉन्टैक्ट फ़ॉर्म, बुकिंग, पेमेंट, लॉगिन)? | वेबसाइटवर लोकांना काय काय करता यायला हवं (उदा. संपर्क फॉर्म, बुकिंग, पेमेंट, लॉगिन)? |  |
+| Look and style | Can you share 1-2 websites or apps whose look you like? | क्या आप 1-2 ऐसी वेबसाइट या ऐप बता सकते हैं जिनका लुक आपको पसंद है? | तुम्हाला ज्यांचा लूक आवडतो अशा 1-2 वेबसाइट किंवा ॲप सांगू शकाल का? |  |
+| Content (text, images) | Who will provide the text, images and logo? | टेक्स्ट, फ़ोटो और लोगो कौन देगा? | मजकूर, फोटो आणि लोगो कोण देणार? |  |
+| Deadline | What exact date do you need this delivered or live by? | आपको यह किस तारीख तक तैयार या लाइव चाहिए? | तुम्हाला हे कोणत्या तारखेपर्यंत तयार किंवा लाइव्ह हवं आहे? |  |
+| Budget | What budget range do you have in mind? | आपका बजट लगभग कितना है? | तुमचं बजेट साधारण किती आहे? |  |
+| Definition of done | What counts as finished: design only, a live site, hosting and domain, handover or training? | काम पूरा कब माना जाएगा: सिर्फ़ डिज़ाइन, लाइव साइट, होस्टिंग और डोमेन, हैंडओवर या ट्रेनिंग? | काम पूर्ण कधी मानायचं: फक्त डिझाइन, लाइव्ह साइट, होस्टिंग आणि डोमेन, हँडओव्हर की ट्रेनिंग? |  |
+| Other constraints | Are there any other requirements or limits we should know about? | क्या कोई और ज़रूरत या शर्त है जो हमें पता होनी चाहिए? | आम्हाला माहीत असायला हवी अशी आणखी काही गरज किंवा अट आहे का? |  |
+
+## 4. Questions about a vague word
+
+`{term}` is the client's own word, e.g. "jaldi" or "लवकर".
+
+| Used for | English | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- |
+| deadline | When you say "{term}", what exact date do you need it by? | "{term}" से आपका मतलब किस तारीख तक है? | "{term}" म्हणजे नक्की कोणत्या तारखेपर्यंत? |  |
+| budget | What is the exact budget range? | आपका बजट ठीक-ठीक कितना है? | तुमचं बजेट नक्की किती आहे? |  |
+| design | What does "{term}" mean to you? Can you share 1-2 sites whose look you like? | "{term}" से आपका क्या मतलब है? क्या आप 1-2 ऐसी साइट बता सकते हैं जिनका लुक आपको पसंद है? | "{term}" म्हणजे तुम्हाला नक्की काय अपेक्षित आहे? तुम्हाला आवडणाऱ्या 1-2 साइट सांगू शकाल का? |  |
+| features | Which features are included in "{term}"? | "{term}" में कौन-कौन से फ़ीचर शामिल हैं? | "{term}" मध्ये कोणते फीचर्स येतात? |  |
+| other | What exactly, or how many exactly, when you say "{term}"? | "{term}" से आपका मतलब ठीक-ठीक कितना या क्या है? | "{term}" म्हणजे नक्की किती किंवा काय? |  |
+
+## 5. Vague words
+
+Each word is flagged as Unclear in a request or a client answer, for the field shown.
+
+| Meaning (English) | Field | Hinglish | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- | --- |
+| quickly / soon | deadline | jaldi, jldi, jaldi se, turant, abhi | जल्दी, जल्द, तुरंत | लवकर, लगेच, ताबडतोब |  |
+| cheap / low budget | budget | sasta, kam budget, budget kam, kam paise | सस्ता, कम बजट | स्वस्त, कमी बजेट |  |
+| simple / basic | design | simple sa, basic sa, normal sa | सिंपल, साधारण | साधं, सोपं |  |
+| good-looking / nice | design | accha sa, badhiya, mast, sundar | अच्छा, बढ़िया, बढिया, सुंदर | छान, भारी, सुंदर |  |
+| some / a few | other | kuch, thoda, thode | कुछ, थोड़ा, थोडा, थोड़े, थोडे | काही, थोडं, थोडे |  |
+| etc. | other | vagaira, aadi | वगैरह, आदि | वगैरे, इत्यादी |  |
+| like (a reference) | design | jaisa, jaise | जैसा, जैसे | सारखं, सारखे |  |
+
+### Words that may cause false alarms (please decide: keep or remove)
+
+| Word | Why it is risky | Keep? |
+| --- | --- | --- |
+| abhi | Very common: "abhi tak" (until now), "abhi bhejta hoon". Often not about the deadline. |  |
+| accha (in "accha sa" only) / अच्छा | अच्छा alone often just means "OK". Only "accha sa" is in the Hinglish list, but अच्छा is in the Hindi list. |  |
+| kuch / कुछ / काही | Very common in normal sentences ("kuch photos bhejunga"). |  |
+| aadi / आदि | Also a first name. |  |
+| jaisa, jaise / जैसा, जैसे | Very common ("jaise hi", "jaisa aap kahein"). |  |
+| mast | Also an English word (ship's mast); rare in project requests. |  |
+| भारी | Marathi: "great"; in Hindi it means "heavy". |  |
+| मे (May, Marathi month) | Hindi "में" (in) is different and is not matched (tested). |  |
+
+## 6. Words the answer checker understands
+
+A client answer is Confirmed when it contains one of these with a number (e.g. "20 जनवरी", "3 हफ़्ते", "15 हज़ार", "5 पेज").
+
+| Group | Hinglish | Hindi | Marathi | OK? |
+| --- | --- | --- | --- | --- |
+| Months | – | जनवरी, फ़रवरी, फरवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, सितम्बर, अक्टूबर, नवंबर, नवम्बर, दिसंबर, दिसम्बर | जानेवारी, फेब्रुवारी, मार्च, एप्रिल, मे, जून, जुलै, ऑगस्ट, सप्टेंबर, ऑक्टोबर, नोव्हेंबर, डिसेंबर |  |
+| Number words (before a time or page word) | ek, do, teen, char, paanch, panch | एक, दो, तीन, चार, पाँच, पांच | एक, दोन, तीन, चार, पाच |  |
+| Time units ("in 3 weeks") | din, hafte, hafta, mahine, mahina | दिन, हफ़्ते, हफ्ते, हफ़्ता, हफ्ता, सप्ताह, महीने, महीना | दिवस, दिवसांत, आठवडे, आठवड्यात, आठवडा, महिने, महिन्यात, महिना |  |
+| Amount words ("15 thousand") | hazaar, hazar, rupaye, rupay | हज़ार, हजार, लाख, रुपये, रुपए | हजार, लाख, रुपये |  |
+| Page words ("5 pages") | – | पेज, पेजेस, पन्ने, स्क्रीन | पेज, पेजेस, पानं, स्क्रीन |  |
+| Page names | – | होम, मेनू, संपर्क, गैलरी, हमारे बारे में | होम, मेनू, संपर्क, गॅलरी, आमच्याबद्दल |  |
+| "I don't know" answers (stay Unclear) | pata nahi, pata nhi, malum nahi, kuch bhi, kuchh bhi, aap dekh lo | पता नहीं, मालूम नहीं, कुछ भी, आप देख लीजिए | माहीत नाही, माहिती नाही, काहीही, तुम्ही ठरवा |  |
+
+## 7. Already live: language detection words (for information)
+
+These only decide the "Detected: Hindi / Marathi / Hinglish" label. They are deployed (`src/core/language.js`). Corrections welcome.
+
+- **Marathi:** आहे, आहेत, पाहिजे, करायचं, करायचे, लवकर, आणि, आम्हाला, मला, हवं, हवे, नाही, आमच्या, आमचा, कसं, काय
+- **Hindi:** है, हैं, चाहिए, करना, और, हमें, मुझे, के, की, का, नहीं, लिए, हम, क्या, जल्दी
+- **Hinglish:** hai, hain, chahiye, chaiye, karna, karo, bhai, mujhe, humein, hume, hamein, jaldi, accha, acha, kya, nahi, nahin, aur, liye, bhi, toh, wala, wali, sasta, thoda, kuch, kar, dena, chahte, yaar, ji

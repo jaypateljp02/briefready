@@ -73,5 +73,70 @@ export const VAGUE_TERMS = [
   { term: "similar to", question: "Which parts of the reference should match: layout, features or style?" },
 ];
 
+// ---------- Hindi, Marathi and Hinglish vague words (DRAFT, to be checked by Jay) ----------
+// Grouped by meaning. Each word becomes a vague term for its field, with an English
+// question for the freelancer (the client's-language versions are in i18n.js).
+// Some letters can be typed two ways (ढ़ / ढ, फ़ / फ), so both spellings are listed.
+export const INDIAN_VAGUE_GROUPS = [
+  {
+    meaning: "quickly / soon", field: "deadline",
+    hinglish: ["jaldi", "jldi", "jaldi se", "turant", "abhi"],
+    hindi: ["जल्दी", "जल्द", "तुरंत"],
+    marathi: ["लवकर", "लगेच", "ताबडतोब"],
+  },
+  {
+    meaning: "cheap / low budget", field: "budget",
+    hinglish: ["sasta", "kam budget", "budget kam", "kam paise"],
+    hindi: ["सस्ता", "कम बजट"],
+    marathi: ["स्वस्त", "कमी बजेट"],
+  },
+  {
+    meaning: "simple / basic", field: "design",
+    hinglish: ["simple sa", "basic sa", "normal sa"],
+    hindi: ["सिंपल", "साधारण"],
+    marathi: ["साधं", "सोपं"],
+  },
+  {
+    meaning: "good-looking / nice", field: "design",
+    hinglish: ["accha sa", "badhiya", "mast", "sundar"],
+    hindi: ["अच्छा", "बढ़िया", "बढिया", "सुंदर"],
+    marathi: ["छान", "भारी", "सुंदर"],
+  },
+  {
+    meaning: "some / a few", field: "other",
+    hinglish: ["kuch", "thoda", "thode"],
+    hindi: ["कुछ", "थोड़ा", "थोडा", "थोड़े", "थोडे"],
+    marathi: ["काही", "थोडं", "थोडे"],
+  },
+  {
+    meaning: "etc.", field: "other",
+    hinglish: ["vagaira", "aadi"],
+    hindi: ["वगैरह", "आदि"],
+    marathi: ["वगैरे", "इत्यादी"],
+  },
+  {
+    meaning: "like (a reference)", field: "design",
+    hinglish: ["jaisa", "jaise"],
+    hindi: ["जैसा", "जैसे"],
+    marathi: ["सारखं", "सारखे"],
+  },
+];
+
+// English question shown to the freelancer for each group's field.
+const INDIAN_QUESTION = {
+  deadline: (t) => `When you say "${t}", what exact date do you need it by?`,
+  budget: () => "What is the exact budget range?",
+  design: (t) => `What does "${t}" mean to you? Can you share 1-2 sites whose look you like?`,
+  other: (t) => `What exactly, or how many exactly, when you say "${t}"?`,
+};
+
+for (const g of INDIAN_VAGUE_GROUPS) {
+  for (const term of new Set([...g.hinglish, ...g.hindi, ...g.marathi])) {
+    if (TERM_FIELD[term]) continue;
+    TERM_FIELD[term] = g.field;
+    VAGUE_TERMS.push({ term, question: INDIAN_QUESTION[g.field](term) });
+  }
+}
+
 // Max characters accepted from the user.
 export const MAX_INPUT_CHARS = 6000;
