@@ -10,6 +10,7 @@ import Timeline from "./Timeline.jsx";
 import ScopeChanges from "./ScopeChanges.jsx";
 import { useClientLink } from "../useClientLink.js";
 import { applyClientAnswers, answerProgress, shareTitle } from "../core/clientAnswers.js";
+import { LANGUAGE_NAMES } from "../core/language.js";
 
 const TABS = ["Review", "Brief", "Checklist", "Questions"];
 
@@ -62,6 +63,9 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
           <span className="rounded-full bg-green-100 px-3 py-1 text-green-800">{counts.confirmed} confirmed</span>
           <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">{counts.unclear} unclear</span>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">{counts.missing} missing</span>
+          {review.language && review.language !== "en" && (
+            <span className="rounded-full border border-slate-300 px-3 py-1 text-slate-600">Detected: {LANGUAGE_NAMES[review.language]}</span>
+          )}
           {progress && (
             <button
               type="button"

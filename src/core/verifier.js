@@ -6,6 +6,7 @@
 import { BRIEF_FIELDS, FIELD_IDS, FIELD_PRIORITY, VAGUE_TERMS, TERM_FIELD } from "./rules.js";
 import { detectChanges, summarizeChanges } from "./scope.js";
 import { messageAt } from "./thread.js";
+import { detectLanguage } from "./language.js";
 
 const LABELS = ["Confirmed", "Unclear", "Missing"];
 const MAX_QUESTIONS = 8;
@@ -246,6 +247,7 @@ export function buildReview(request, ai, options = {}) {
       unverified: items.filter((i) => i.source === "ai-unverified").length,
     },
     mode: ai ? "ai+rules" : "rules-only",
+    language: detectLanguage(text),
   };
   if (messages) {
     review.messages = messages;
