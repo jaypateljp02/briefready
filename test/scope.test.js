@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildReview, toMarkdown } from "../src/core/verifier.js";
 import { parseThread } from "../src/core/thread.js";
-import { amountOf, summarizeChanges } from "../src/core/scope.js";
+import { amountOf, summarizeChanges, negates, timeOf, withinMinutes } from "../src/core/scope.js";
 
 const THREAD = `12/12/26, 10:15 pm - Priya: Hi! Need a website for my bakery. Budget ₹10,000. Deadline 10 January.
 12/12/26, 10:16 pm - Priya: Pages: Home, Menu, Contact
@@ -84,9 +84,49 @@ test("a contradiction is kept only when code finds both quotes", () => {
   assert.equal(review.changes.filter((x) => x.message === 6).length, 1, "not also counted as 'added'");
 
   const fake = structuredClone(AI);
+  fake.items[8].text = "Payments by UPI"; // not a plain "no X" / "X" pair, so only the AI's claim is left
   fake.items[8].relatesQuote = "payments are banned";
   const r2 = buildReview(THREAD, fake, { messages: MESSAGES });
   assert.equal(r2.changes.filter((x) => x.type === "contradiction").length, 0);
+});
+
+test("code finds a 'no X' / 'X' contradiction even when the AI misses it", () => {
+  const plain = structuredClone(AI);
+  delete plain.items[8].relation;
+  const r = buildReview(THREAD, plain, { messages: MESSAGES });
+  const c = r.changes.find((x) => x.type === "contradiction");
+  assert.deepEqual([c.message, c.otherMessage], [6, 5]);
+  assert.equal(r.fields.find((f) => f.id === "features").value, "Online payments");
+});
+
+test("negation check compares the same requirement only", () => {
+  assert.equal(negates("No online ordering", "Need online ordering"), true);
+  assert.equal(negates("We don't need a login", "Login needed"), true);
+  assert.equal(negates("Online ordering", "Online ordering"), false);
+  assert.equal(negates("No login", "Online ordering"), false);
+  assert.equal(negates("No", "Yes"), false);
+});
+
+test("message times: WhatsApp 12-hour and 24-hour, email dates", () => {
+  assert.equal(timeOf("12/12/26, 10:15 pm") - timeOf("12/12/26, 10:00 pm"), 15 * 60000);
+  assert.equal(timeOf("12/12/26, 12:05 am"), timeOf("12/12/26, 00:05"));
+  assert.equal(timeOf("12/12/26, 12:30 pm"), timeOf("12/12/26, 12:30"));
+  assert.ok(!Number.isNaN(timeOf("Monday, 7 December 2026 10:00")));
+  assert.equal(withinMinutes("12/12/26, 10:15 pm", "12/12/26, 10:16 pm", 30), true);
+  assert.equal(withinMinutes("12/12/26, 10:15 pm", "13/12/26, 9:05 am", 30), false);
+  assert.equal(withinMinutes(null, "12/12/26, 10:16 pm", 30), false);
+});
+
+test("emails from the same person days apart are separate: later ones are 'Added later'", async () => {
+  const { SAMPLES } = await import("../src/core/samples.js");
+  const text = SAMPLES.find((s) => s.name === "Internship email thread").text;
+  const ai = { items: [
+    { field: "features", text: "Login page", label: "Confirmed", quote: "a login page", message: 1 },
+    { field: "features", text: "CSV export", label: "Confirmed", quote: "export the attendance as a CSV file", message: 2 },
+    { field: "features", text: "Leave request form", label: "Confirmed", quote: "add a leave request form", message: 3 },
+  ], questions: [] };
+  const r = buildReview(text, ai, { messages: parseThread(text) });
+  assert.deepEqual(r.changes.map((c) => [c.type, c.to, c.message]), [["added", "CSV export", 2], ["added", "Leave request form", 3]]);
 });
 
 test("the starting point is the first message with a requirement", () => {

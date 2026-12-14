@@ -90,6 +90,23 @@ test("Windows line endings keep correct spans", () => {
   assertSpans(crlf, ms);
 });
 
+test("the two sample conversations parse as intended", async () => {
+  const { SAMPLES } = await import("../src/core/samples.js");
+  const bakery = SAMPLES.find((s) => s.name === "Bakery WhatsApp chat");
+  const ms = parseThread(bakery.text);
+  assert.equal(ms.length, 8);
+  assert.equal(ms[0].author, "Priya (Sweet Crumbs)");
+  assert.equal(ms[2].author, "Jay");
+  assertSpans(bakery.text, ms);
+  const email = SAMPLES.find((s) => s.name === "Internship email thread");
+  const es = parseThread(email.text);
+  assert.equal(es.length, 3);
+  assert.equal(es[0].author, "Neha Kulkarni");
+  assert.match(es[0].text, /^Hi team/);
+  assert.match(es[2].text, /23 December\.$/);
+  assertSpans(email.text, es);
+});
+
 test("limits and helpers", () => {
   assert.match(threadLimitError("x".repeat(12001), [{}]), /too long/);
   assert.match(threadLimitError("x", Array.from({ length: MAX_MESSAGES + 1 }, () => ({}))), /61 messages/);

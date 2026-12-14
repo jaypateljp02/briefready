@@ -15,6 +15,43 @@ import { locateQuote, normalizeWithMap } from "./verifier.js";
 // Fields that can only have one value at a time. Other fields are lists that grow.
 export const SINGLE_VALUE_FIELDS = ["deadline", "budget"];
 
+// Follow-up messages from the same person within this time still belong to the opening request.
+export const BURST_MINUTES = 30;
+
+// Reads a message time: WhatsApp "12/12/26, 10:15 pm" or an email date. Returns ms or NaN.
+export function timeOf(time) {
+  const s = String(time || "");
+  const wa = /(\d{1,2})[/.](\d{1,2})[/.](\d{2,4}),?\s*(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap])?/i.exec(s);
+  if (wa) {
+    let h = Number(wa[4]);
+    const ampm = (wa[6] || "").toLowerCase(); // empty = 24-hour clock
+    if (ampm === "p" && h < 12) h += 12;
+    if (ampm === "a" && h === 12) h = 0;
+    const y = Number(wa[3]) < 100 ? 2000 + Number(wa[3]) : Number(wa[3]);
+    return Date.UTC(y, Number(wa[2]) - 1, Number(wa[1]), h, Number(wa[5]));
+  }
+  return Date.parse(s.replace(/\s+at\s+/i, " "));
+}
+
+export function withinMinutes(a, b, minutes) {
+  const ta = timeOf(a);
+  const tb = timeOf(b);
+  return !Number.isNaN(ta) && !Number.isNaN(tb) && Math.abs(tb - ta) <= minutes * 60000;
+}
+
+// "No online ordering" vs "Need online ordering": the same requirement, once negated.
+const NEGATION = /\b(?:no|not|don'?t|do not|doesn'?t|without|never|skip)\b|n't\b/i;
+const FILLER = new Set(["no", "not", "dont", "don", "t", "do", "does", "doesn", "without", "never", "skip", "need", "needed", "needs",
+  "want", "wanted", "we", "i", "required", "require", "requires", "for", "now", "the", "a", "an", "any", "actually", "also", "is", "are",
+  "be", "will", "to", "of", "it", "should", "must", "have", "has", "please", "yes"]);
+function coreWords(text) {
+  return normalizeWithMap(text).norm.split(" ").filter((w) => w && !FILLER.has(w)).sort().join(" ");
+}
+export function negates(a, b) {
+  const ca = coreWords(a);
+  return ca !== "" && ca === coreWords(b) && NEGATION.test(a) !== NEGATION.test(b);
+}
+
 const label = (field) => BRIEF_FIELDS.find((f) => f.id === field)?.label || field;
 const same = (a, b) => normalizeWithMap(a).norm === normalizeWithMap(b).norm;
 
@@ -29,7 +66,12 @@ export function detectChanges(items, messages, request) {
   // same person sent straight after it, before anyone else replied.
   let base = Math.min(...located.map((it) => it.message));
   const author = messages.find((m) => m.index === base)?.author;
-  while (author && messages.find((m) => m.index === base + 1)?.author === author) base++;
+  for (;;) {
+    const cur = messages.find((m) => m.index === base);
+    const next = messages.find((m) => m.index === base + 1);
+    if (!author || !next || next.author !== author || !withinMinutes(cur.time, next.time, BURST_MINUTES)) break;
+    base++;
+  }
   const order = (a, b) => a.message - b.message || a.span.start - b.span.start;
 
   for (const f of BRIEF_FIELDS) {
@@ -58,16 +100,10 @@ export function detectChanges(items, messages, request) {
     }
   }
 
-  // Contradictions the AI pointed out, kept only if code finds both quotes.
-  for (const it of items) {
-    if (!it._ai || it.message == null) continue;
-    const other = messages.find((m) => m.index === Number(it._ai.relatesTo));
-    if (!other || other.index === it.message) continue;
-    const found = locateQuote(request.slice(other.start, other.end), it._ai.relatesQuote);
-    if (!found) continue;
-    const otherSpan = { start: found.start + other.start, end: found.end + other.start };
-    const duplicate = changes.some((c) => c.type === "changed" && c.field === it.field && c.message === it.message && c.fromMessage === other.index);
-    if (duplicate) continue;
+  const addContradiction = (it, otherIndex, otherSpan) => {
+    const duplicate = changes.some((c) => c.item === it && c.type === "contradiction") ||
+      changes.some((c) => c.type === "changed" && c.field === it.field && c.message === it.message && c.fromMessage === otherIndex);
+    if (duplicate) return;
     // The later message wins: the earlier, contradicted requirement leaves the brief.
     for (const old of items) {
       if (old !== it && old.span && old.span.start < otherSpan.end && otherSpan.start < old.span.end) old.superseded = true;
@@ -76,8 +112,31 @@ export function detectChanges(items, messages, request) {
     if (i !== -1) changes.splice(i, 1);
     changes.push(mark(it, {
       type: "contradiction", field: it.field, message: it.message, quote: it.quote,
-      otherMessage: other.index, otherQuote: request.slice(otherSpan.start, otherSpan.end), otherSpan,
+      otherMessage: otherIndex, otherQuote: request.slice(otherSpan.start, otherSpan.end), otherSpan,
     }));
+  };
+
+  // Contradictions found by code: the same requirement in a later message, once with "no/not".
+  for (const f of BRIEF_FIELDS) {
+    const confirmed = items.filter((it) => it.field === f.id && it.label === "Confirmed" && it.message != null).sort(order);
+    for (let j = 0; j < confirmed.length; j++) {
+      for (let i = 0; i < j; i++) {
+        const [earlier, later] = [confirmed[i], confirmed[j]];
+        if (later.message > earlier.message && !earlier.superseded && negates(earlier.text, later.text)) {
+          addContradiction(later, earlier.message, earlier.span);
+        }
+      }
+    }
+  }
+
+  // Contradictions the AI pointed out, kept only if code finds both quotes.
+  for (const it of items) {
+    if (!it._ai || it.message == null) continue;
+    const other = messages.find((m) => m.index === Number(it._ai.relatesTo));
+    if (!other || other.index === it.message) continue;
+    const found = locateQuote(request.slice(other.start, other.end), it._ai.relatesQuote);
+    if (!found) continue;
+    addContradiction(it, other.index, { start: found.start + other.start, end: found.end + other.start });
   }
 
   return changes.sort((a, b) => a.message - b.message);
