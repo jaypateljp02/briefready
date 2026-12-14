@@ -108,14 +108,15 @@ function result(status, code, vars = {}) {
 }
 
 // field: a brief field id (deadline, budget, pages, ...). text: the client's answer.
+// language (optional): the language the questions were sent in, for language-specific words.
 // Returns { status: "Confirmed" | "Unclear", code, reason, term? }.
-export function verifyAnswer(field, text) {
+export function verifyAnswer(field, text, language) {
   // Devanagari digits become 0-9 for the checks below ("२० जनवरी", "₹१५,०००").
   const answer = toAsciiDigits(String(text ?? "").slice(0, MAX_ANSWER_CHARS).trim());
   const plain = answer.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
   if (NON_ANSWERS.has(plain)) return result("Unclear", "no_answer");
 
-  const vague = findVagueTerms(answer);
+  const vague = findVagueTerms(answer, language);
   const vagueResult = () => result("Unclear", "vague", { term: vague[0].text });
 
   if (field === "deadline") {

@@ -69,9 +69,16 @@ function escapeRegex(s) {
 }
 
 // Finds vague words in the request. Longer phrases win over shorter overlapping ones.
-export function findVagueTerms(request) {
+// language: "en" | "hi" | "mr" | "hinglish"; detected from the text if not given.
+// Some words only count in one language (e.g. "भारी" = "great" in Marathi, "heavy" in Hindi).
+export function findVagueTerms(request, language) {
   const hits = [];
-  for (const { term, question } of VAGUE_TERMS) {
+  let lang = language;
+  for (const { term, question, onlyLanguage } of VAGUE_TERMS) {
+    if (onlyLanguage) {
+      lang ??= detectLanguage(request);
+      if (lang !== onlyLanguage) continue;
+    }
     // Whole words only; \p{M} so a vowel sign right after a match still counts as "inside a word".
     const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(term)}(?![\\p{L}\\p{M}\\p{N}])`, "giu");
     for (const m of request.matchAll(re)) {
@@ -118,7 +125,8 @@ function locateInMessage(text, messages, messageNo, quote) {
 export function buildReview(request, ai, options = {}) {
   const text = String(request || "");
   const messages = Array.isArray(options.messages) && options.messages.length ? options.messages : null;
-  const vague = findVagueTerms(text);
+  const language = detectLanguage(text);
+  const vague = findVagueTerms(text, language);
   const items = [];
   const seen = new Set();
 
@@ -247,7 +255,7 @@ export function buildReview(request, ai, options = {}) {
       unverified: items.filter((i) => i.source === "ai-unverified").length,
     },
     mode: ai ? "ai+rules" : "rules-only",
-    language: detectLanguage(text),
+    language,
   };
   if (messages) {
     review.messages = messages;

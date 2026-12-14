@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     const question = record.questions.find((q) => q.qid === qid);
     if (!question) return send(res, 400, { error: "Unknown question." });
 
-    const check = verifyAnswer(question.field, text);
+    const check = verifyAnswer(question.field, text, record.language);
     const answer = { text, status: check.status, code: check.code, reason: check.reason, answeredAt: Date.now() };
     if (check.term) answer.term = check.term;
     await saveAnswer(db, record, qid, answer);

@@ -64,6 +64,22 @@ test("every client-page string and question exists in Hindi and Marathi", async 
   assert.equal(templateQuestion("xx", "pages"), "Which pages or screens do you need?");
 });
 
+test("review decisions: abhi, अच्छा, kuch, aadi, jaise, भारी", () => {
+  assert.deepEqual(terms("abhi tak kuch nahi bheja"), [], "abhi and kuch alone are not flagged");
+  assert.deepEqual(terms("अच्छा, ठीक है"), [], "अच्छा alone means OK");
+  assert.deepEqual(terms("अच्छा सा डिज़ाइन चाहिए"), [["अच्छा सा", "design"]]);
+  assert.deepEqual(terms("kuch pages chahiye"), [["kuch pages", "other"]]);
+  assert.deepEqual(terms("कुछ पेज और काही पेज"), [["कुछ पेज", "other"], ["काही पेज", "other"]]);
+  assert.deepEqual(terms("Aadi will send the logo"), [], "aadi is also a name");
+  assert.deepEqual(terms("लोगो, फ़ोटो आदि"), [["आदि", "other"]]);
+  assert.deepEqual(terms("Apple jaisa design"), [["jaisa", "design"]]);
+  // भारी: "great" in Marathi, "heavy" in Hindi.
+  assert.deepEqual(terms("आम्हाला भारी वेबसाइट पाहिजे आहे"), [["भारी", "design"]]);
+  assert.deepEqual(terms("हमें भारी फ़ाइलें अपलोड करनी हैं, यह चाहिए"), []);
+  assert.equal(verifyAnswer("design", "भारी", "mr").code, "vague");
+  assert.notEqual(verifyAnswer("design", "भारी", "hi").code, "vague");
+});
+
 test("English requests are not affected by the new words", () => {
   assert.deepEqual(terms("Need a modern website quickly"), [["modern", "design"], ["quickly", "deadline"]]);
   assert.deepEqual(terms("The mast of the ship"), [["mast", "design"]], "known limit: 'mast' is also an English word");

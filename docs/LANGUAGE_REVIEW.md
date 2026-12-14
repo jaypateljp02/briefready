@@ -79,25 +79,31 @@ Each word is flagged as Unclear in a request or a client answer, for the field s
 
 | Meaning (English) | Field | Hinglish | Hindi | Marathi | OK? |
 | --- | --- | --- | --- | --- | --- |
-| quickly / soon | deadline | jaldi, jldi, jaldi se, turant, abhi | जल्दी, जल्द, तुरंत | लवकर, लगेच, ताबडतोब |  |
+| quickly / soon | deadline | jaldi, jldi, jaldi se, turant | जल्दी, जल्द, तुरंत | लवकर, लगेच, ताबडतोब |  |
 | cheap / low budget | budget | sasta, kam budget, budget kam, kam paise | सस्ता, कम बजट | स्वस्त, कमी बजेट |  |
 | simple / basic | design | simple sa, basic sa, normal sa | सिंपल, साधारण | साधं, सोपं |  |
-| good-looking / nice | design | accha sa, badhiya, mast, sundar | अच्छा, बढ़िया, बढिया, सुंदर | छान, भारी, सुंदर |  |
-| some / a few | other | kuch, thoda, thode | कुछ, थोड़ा, थोडा, थोड़े, थोडे | काही, थोडं, थोडे |  |
-| etc. | other | vagaira, aadi | वगैरह, आदि | वगैरे, इत्यादी |  |
+| good-looking / nice | design | accha sa, badhiya, mast, sundar | अच्छा सा, बढ़िया, बढिया, सुंदर | छान, सुंदर, भारी (only in Marathi text) |  |
+| some / a few | other | thoda, thode, kuch pages, kuch page, kuch screens, kuch features, kuch photos | थोड़ा, थोडा, थोड़े, थोडे, कुछ पेज, कुछ पेजेस, कुछ स्क्रीन, कुछ फ़ीचर, कुछ फीचर, कुछ फ़ोटो, कुछ फोटो | थोडं, थोडे, काही पेज, काही पेजेस, काही स्क्रीन, काही फीचर्स, काही फोटो |  |
+| etc. | other | vagaira | वगैरह, आदि | वगैरे, इत्यादी |  |
 | like (a reference) | design | jaisa, jaise | जैसा, जैसे | सारखं, सारखे |  |
 
-### Words that may cause false alarms (please decide: keep or remove)
+### Decisions on risky words (already applied above, with tests)
+
+| Word | Decision | Why |
+| --- | --- | --- |
+| abhi | Removed | Too common ("abhi tak", "abhi bata raha hu") |
+| अच्छा | Only "अच्छा सा" is flagged | Alone it usually means "OK" |
+| kuch / कुछ / काही | Only before a count word: pages, page, screens, features, photos ("kuch pages", "कुछ पेज", "काही पेज") | Alone it causes false alarms |
+| aadi | Roman "aadi" removed, आदि kept | "Aadi" is also a name |
+| jaise / jaisa | Kept | Usually "like X", a real reference to clarify |
+| भारी | Flagged only when the text (or the client link) is Marathi | In Hindi it means "heavy" |
+
+Still open (please decide):
 
 | Word | Why it is risky | Keep? |
 | --- | --- | --- |
-| abhi | Very common: "abhi tak" (until now), "abhi bhejta hoon". Often not about the deadline. |  |
-| accha (in "accha sa" only) / अच्छा | अच्छा alone often just means "OK". Only "accha sa" is in the Hinglish list, but अच्छा is in the Hindi list. |  |
-| kuch / कुछ / काही | Very common in normal sentences ("kuch photos bhejunga"). |  |
-| aadi / आदि | Also a first name. |  |
-| jaisa, jaise / जैसा, जैसे | Very common ("jaise hi", "jaisa aap kahein"). |  |
 | mast | Also an English word (ship's mast); rare in project requests. |  |
-| भारी | Marathi: "great"; in Hindi it means "heavy". |  |
+| thoda / थोड़ा / थोडं (alone) | Common in normal sentences ("thoda wait karo"). Same problem as kuch? |  |
 | मे (May, Marathi month) | Hindi "में" (in) is different and is not matched (tested). |  |
 
 ## 6. Words the answer checker understands

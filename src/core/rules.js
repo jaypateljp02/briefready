@@ -80,7 +80,8 @@ export const VAGUE_TERMS = [
 export const INDIAN_VAGUE_GROUPS = [
   {
     meaning: "quickly / soon", field: "deadline",
-    hinglish: ["jaldi", "jldi", "jaldi se", "turant", "abhi"],
+    // "abhi" removed after review: too common ("abhi tak", "abhi bata raha hu").
+    hinglish: ["jaldi", "jldi", "jaldi se", "turant"],
     hindi: ["जल्दी", "जल्द", "तुरंत"],
     marathi: ["लवकर", "लगेच", "ताबडतोब"],
   },
@@ -98,19 +99,24 @@ export const INDIAN_VAGUE_GROUPS = [
   },
   {
     meaning: "good-looking / nice", field: "design",
+    // "अच्छा" alone usually means "OK", so only "अच्छा सा" is flagged.
     hinglish: ["accha sa", "badhiya", "mast", "sundar"],
-    hindi: ["अच्छा", "बढ़िया", "बढिया", "सुंदर"],
-    marathi: ["छान", "भारी", "सुंदर"],
+    hindi: ["अच्छा सा", "बढ़िया", "बढिया", "सुंदर"],
+    marathi: ["छान", "सुंदर"],
+    // "भारी" means "great" in Marathi but "heavy" in Hindi: flagged only when the text is Marathi.
+    marathiOnly: ["भारी"],
   },
   {
+    // "kuch / कुछ / काही" alone is too common, so it is flagged only before a count word.
     meaning: "some / a few", field: "other",
-    hinglish: ["kuch", "thoda", "thode"],
-    hindi: ["कुछ", "थोड़ा", "थोडा", "थोड़े", "थोडे"],
-    marathi: ["काही", "थोडं", "थोडे"],
+    hinglish: ["thoda", "thode", ...["pages", "page", "screens", "features", "photos"].map((w) => `kuch ${w}`)],
+    hindi: ["थोड़ा", "थोडा", "थोड़े", "थोडे", ...["पेज", "पेजेस", "स्क्रीन", "फ़ीचर", "फीचर", "फ़ोटो", "फोटो"].map((w) => `कुछ ${w}`)],
+    marathi: ["थोडं", "थोडे", ...["पेज", "पेजेस", "स्क्रीन", "फीचर्स", "फोटो"].map((w) => `काही ${w}`)],
   },
   {
+    // Roman "aadi" removed after review: it is also a first name. आदि stays.
     meaning: "etc.", field: "other",
-    hinglish: ["vagaira", "aadi"],
+    hinglish: ["vagaira"],
     hindi: ["वगैरह", "आदि"],
     marathi: ["वगैरे", "इत्यादी"],
   },
@@ -131,10 +137,13 @@ const INDIAN_QUESTION = {
 };
 
 for (const g of INDIAN_VAGUE_GROUPS) {
-  for (const term of new Set([...g.hinglish, ...g.hindi, ...g.marathi])) {
+  const marathiOnly = g.marathiOnly || [];
+  for (const term of new Set([...g.hinglish, ...g.hindi, ...g.marathi, ...marathiOnly])) {
     if (TERM_FIELD[term]) continue;
     TERM_FIELD[term] = g.field;
-    VAGUE_TERMS.push({ term, question: INDIAN_QUESTION[g.field](term) });
+    const entry = { term, question: INDIAN_QUESTION[g.field](term) };
+    if (marathiOnly.includes(term)) entry.onlyLanguage = "mr"; // checked by findVagueTerms
+    VAGUE_TERMS.push(entry);
   }
 }
 
