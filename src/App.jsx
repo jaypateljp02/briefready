@@ -3,6 +3,7 @@ import InputPanel from "./components/InputPanel.jsx";
 import ReviewPanel from "./components/ReviewPanel.jsx";
 import { SAMPLES } from "./core/samples.js";
 import { MAX_INPUT_CHARS } from "./core/rules.js";
+import { MAX_THREAD_CHARS } from "./core/thread.js";
 
 // The current review and client link are kept in this browser only (localStorage),
 // so a refresh does not lose the connection to the client. "New request" clears it.
@@ -20,6 +21,7 @@ function loadSession() {
 export default function App() {
   const [saved] = useState(loadSession);
   const [requestText, setRequestText] = useState("");
+  const [mode, setMode] = useState("single"); // "single" | "thread" (conversation)
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [review, setReview] = useState(saved?.review || null);
@@ -47,7 +49,7 @@ export default function App() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request: text }),
+        body: JSON.stringify({ request: text, mode }),
       });
       let data = null;
       try {
@@ -106,7 +108,13 @@ export default function App() {
       loading={loading}
       error={error}
       samples={SAMPLES}
-      maxChars={MAX_INPUT_CHARS}
+      maxChars={mode === "thread" ? MAX_THREAD_CHARS : MAX_INPUT_CHARS}
+      mode={mode}
+      onModeChange={setMode}
+      onSample={(sample) => {
+        setMode(sample.kind === "thread" ? "thread" : "single");
+        setRequestText(sample.text);
+      }}
     />
   );
 }

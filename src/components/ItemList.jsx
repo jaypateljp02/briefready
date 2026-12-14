@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import ChangeBadge from "./ChangeBadge.jsx";
 
 const GROUPS = [
   { label: "Confirmed", badge: "bg-green-100 text-green-800 border-green-300" },
@@ -58,9 +59,12 @@ export default function ItemList({ items, focused, onItemClick }) {
                         flashIdx === idx ? "ring-2 ring-amber-500" : "border-slate-200"
                       }`}
                     >
-                      <span className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${group.badge}`}>
-                        {it.label}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`inline-block rounded border px-2 py-0.5 text-xs font-medium ${group.badge}`}>
+                          {it.label}
+                        </span>
+                        <ChangeBadge item={it} />
+                      </div>
                       <p className="mt-1 text-sm text-slate-800">{it.text}</p>
                       {it.quote && <p className="mt-1 text-sm italic text-slate-600">&ldquo;{it.quote}&rdquo;</p>}
                       {it.note && <p className="mt-1 text-xs text-slate-400">{it.note}</p>}

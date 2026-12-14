@@ -6,6 +6,8 @@ import ChecklistEditor from "./ChecklistEditor.jsx";
 import QuestionsEditor from "./QuestionsEditor.jsx";
 import CopyBar from "./CopyBar.jsx";
 import SharePanel from "./SharePanel.jsx";
+import Timeline from "./Timeline.jsx";
+import ScopeChanges from "./ScopeChanges.jsx";
 import { useClientLink } from "../useClientLink.js";
 import { applyClientAnswers, answerProgress, shareTitle } from "../core/clientAnswers.js";
 
@@ -30,6 +32,13 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
       const shown = shownFields.find((f) => f.id === id);
       return [...prev, { id, label: shown.label, status: shown.status, value, manual: true }];
     });
+
+  // Click on a scope change: show its item and scroll the conversation to it.
+  const jumpToChange = (c) => {
+    setActiveTab("Review");
+    if (c.itemIdx >= 0) focusItem(c.itemIdx);
+    else document.getElementById(`message-${c.message}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   // Before starting a new link, keep the answers already merged into the Brief.
   const discardLink = () => {
@@ -86,16 +95,22 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
         </p>
       )}
 
+      <ScopeChanges review={review} onJump={jumpToChange} />
+
       <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-label="Original request" className="rounded-md border border-slate-200 p-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-700">Original request</h2>
-          <HighlightedRequest
-            request={review.request}
-            items={review.items}
-            vagueTerms={review.vagueTerms}
-            focused={focused}
-            onHighlightClick={handleHighlightClick}
-          />
+        <section aria-label={review.messages ? "Conversation" : "Original request"} className="rounded-md border border-slate-200 p-4">
+          <h2 className="mb-3 text-sm font-semibold text-slate-700">{review.messages ? "Conversation" : "Original request"}</h2>
+          {review.messages ? (
+            <Timeline review={review} focused={focused} onHighlightClick={handleHighlightClick} onItemClick={handleHighlightClick} />
+          ) : (
+            <HighlightedRequest
+              request={review.request}
+              items={review.items}
+              vagueTerms={review.vagueTerms}
+              focused={focused}
+              onHighlightClick={handleHighlightClick}
+            />
+          )}
         </section>
 
         <section aria-label="Review details" className="rounded-md border border-slate-200 p-4">

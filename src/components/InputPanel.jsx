@@ -1,4 +1,14 @@
-export default function InputPanel({ value, onChange, onSubmit, loading, error, samples, maxChars }) {
+const MODES = [
+  { id: "single", label: "Single message" },
+  { id: "thread", label: "Conversation" },
+];
+
+const PLACEHOLDERS = {
+  single: "e.g. Need a modern website for my bakery quickly, with a contact form. Budget is tight.",
+  thread: "Paste a WhatsApp chat export or an email thread, e.g.\n12/12/26, 10:15 pm - Priya: Need a bakery website, budget ₹10,000\n13/12/26, 9:05 am - Priya: Can we add a Gallery page?",
+};
+
+export default function InputPanel({ value, onChange, onSubmit, loading, error, samples, maxChars, mode, onModeChange, onSample }) {
   const canSubmit = value.trim().length > 0 && !loading;
 
   return (
@@ -9,17 +19,38 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         missing — without guessing.
       </p>
 
+      <div role="radiogroup" aria-label="What are you pasting?" className="mt-6 inline-flex rounded-md border border-slate-300 p-0.5">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={mode === m.id}
+            onClick={() => onModeChange(m.id)}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${mode === m.id ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-50"}`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {mode === "thread" && (
+        <p className="mt-2 text-sm text-slate-500">
+          Paste a whole WhatsApp or email thread. BriefReady tracks each requirement across messages and shows what was
+          added, changed or contradicted later.
+        </p>
+      )}
+
       <label htmlFor="request" className="sr-only">
-        Client request
+        {mode === "thread" ? "Conversation" : "Client request"}
       </label>
       <textarea
         id="request"
         value={value}
         onChange={(e) => onChange(e.target.value.slice(0, maxChars))}
         maxLength={maxChars}
-        rows={8}
-        placeholder="e.g. Need a modern website for my bakery quickly, with a contact form. Budget is tight."
-        className="mt-6 w-full rounded-md border border-slate-300 p-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500"
+        rows={mode === "thread" ? 12 : 8}
+        placeholder={PLACEHOLDERS[mode]}
+        className="mt-3 w-full rounded-md border border-slate-300 p-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500"
       />
       <div className="mt-1 text-right text-xs text-slate-400">
         {value.length} / {maxChars}
@@ -30,8 +61,8 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
           <button
             key={sample.name}
             type="button"
-            onClick={() => onChange(sample.text)}
-            className="rounded-full border border-slate-300 px-3 py-1 text-sm text-slate-600 hover:bg-slate-50"
+            onClick={() => onSample(sample)}
+            className={`rounded-full border px-3 py-1 text-sm hover:bg-slate-50 ${sample.kind === "thread" ? "border-purple-300 text-purple-800" : "border-slate-300 text-slate-600"}`}
           >
             Try: {sample.name}
           </button>
@@ -56,7 +87,7 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         disabled={!canSubmit}
         className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
       >
-        {loading ? "Reviewing…" : "Review request"}
+        {loading ? "Reviewing…" : mode === "thread" ? "Review conversation" : "Review request"}
       </button>
       <p aria-live="polite" className="mt-2 text-sm text-slate-500">
         {loading ? "Reviewing…" : ""}

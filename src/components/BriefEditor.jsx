@@ -35,6 +35,18 @@ export default function BriefEditor({ fields, onChange }) {
                 }`}
               />
             </label>
+            {field.history?.length > 1 && (
+              // Older values replaced in later messages read "→"; additions read "+".
+              <p className="mt-1 text-xs text-purple-700">
+                History:{" "}
+                {field.history.map((h, i) => (
+                  <span key={i}>
+                    {i > 0 && (field.history[i - 1].replaced ? " → " : " + ")}
+                    <span className={h.replaced ? "line-through" : ""}>{h.text}</span> (M{h.message})
+                  </span>
+                ))}
+              </p>
+            )}
             {latest && (
               <p className={`mt-1 text-xs ${latest.status === "Confirmed" ? "text-green-700" : "text-amber-800"}`}>
                 {latest.status === "Confirmed" ? (
