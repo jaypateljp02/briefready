@@ -4,6 +4,8 @@
 // Pure JavaScript, no dependencies: runs in the browser and on the server.
 
 import { BRIEF_FIELDS, FIELD_IDS, FIELD_PRIORITY, VAGUE_TERMS, TERM_FIELD } from "./rules.js";
+import { detectChanges, summarizeChanges } from "./scope.js";
+import { messageAt } from "./thread.js";
 
 const LABELS = ["Confirmed", "Unclear", "Missing"];
 const MAX_QUESTIONS = 8;
@@ -92,10 +94,20 @@ function overlaps(a, b) {
 
 // ---------- 5. Building the review ----------
 
+// In a conversation, the quote must be inside the message the AI names.
+function locateInMessage(text, messages, messageNo, quote) {
+  const msg = messages.find((m) => m.index === Number(messageNo));
+  if (!msg) return null;
+  const found = locateQuote(text.slice(msg.start, msg.end), quote);
+  return found ? { start: found.start + msg.start, end: found.end + msg.start } : null;
+}
+
 // request: the original text the user pasted.
 // ai: the model's JSON ({ items, questions }) or null for rule-only mode.
-export function buildReview(request, ai) {
+// options.messages: for a conversation, the messages from parseThread(request).
+export function buildReview(request, ai, options = {}) {
   const text = String(request || "");
+  const messages = Array.isArray(options.messages) && options.messages.length ? options.messages : null;
   const vague = findVagueTerms(text);
   const items = [];
   const seen = new Set();
@@ -109,10 +121,14 @@ export function buildReview(request, ai) {
     const item = { field, text: raw.text.trim().slice(0, 200), label, quote: null, span: null, note: "", source: "ai" };
 
     if (label !== "Missing") {
-      const span = locateQuote(text, raw.quote);
+      const span = messages ? locateInMessage(text, messages, raw.message, raw.quote) : locateQuote(text, raw.quote);
       if (span) {
         item.span = span;
         item.quote = text.slice(span.start, span.end);
+        if (messages) {
+          item.message = messageAt(messages, span.start).index;
+          if (raw.relation === "contradicts" && raw.relatesQuote) item._ai = { relatesTo: raw.relatesTo, relatesQuote: raw.relatesQuote };
+        }
         // A deadline or budget is not confirmed if its only evidence is a vague word.
         if (label === "Confirmed" && (field === "deadline" || field === "budget")) {
           const vagueInside = vague.some((v) => v.field === field && overlaps(v, span));
@@ -124,7 +140,9 @@ export function buildReview(request, ai) {
       } else {
         // The core rule: no matching quote, never Confirmed.
         item.label = "Unclear";
-        item.note = "The AI's quote was not found in the request, so this cannot be confirmed.";
+        item.note = messages
+          ? `The AI's quote was not found in message ${Number(raw.message) || "?"}, so this cannot be confirmed.`
+          : "The AI's quote was not found in the request, so this cannot be confirmed.";
         item.source = "ai-unverified";
       }
     }
@@ -148,6 +166,7 @@ export function buildReview(request, ai) {
       note: "Flagged by the vague-word rules.",
       source: "rules",
       question: v.question,
+      ...(messages ? { message: messageAt(messages, v.start)?.index ?? null } : {}),
     });
   }
 
@@ -167,23 +186,35 @@ export function buildReview(request, ai) {
     }
   }
 
-  // 5d. Status per field.
+  // 5c2. Conversation: what was added, changed or contradicted later (decided by code).
+  const changes = messages ? detectChanges(items, messages, text) : [];
+  for (const it of items) delete it._ai;
+
+  // 5d. Status per field. A value replaced in a later message is left out (kept as history).
   const fields = BRIEF_FIELDS.map((f) => {
     const mine = items.filter((it) => it.field === f.id);
     const confirmed = mine.filter((it) => it.label === "Confirmed");
+    const current = confirmed.filter((it) => !it.superseded);
     const status = confirmed.length ? "Confirmed" : mine.some((it) => it.label === "Unclear") ? "Unclear" : mine.length ? "Missing" : null;
-    return {
+    const field = {
       id: f.id,
       label: f.label,
       status,
-      value: confirmed.length ? confirmed.map((it) => it.text).join("; ") : "To be confirmed",
+      value: current.length ? current.map((it) => it.text).join("; ") : "To be confirmed",
     };
+    if (changes.some((c) => c.field === f.id)) {
+      field.history = confirmed
+        .filter((it) => it.message != null)
+        .sort((a, b) => a.message - b.message)
+        .map((it) => ({ text: it.text, message: it.message, ...(it.superseded ? { replaced: true } : {}) }));
+    }
+    return field;
   }).filter((f) => f.status !== null);
 
   // 5e. Checklist: confirmed deliverables, then every open field.
   const checklist = [];
   for (const it of items) {
-    if (it.label === "Confirmed" && ["deliverable", "pages", "features", "content", "design", "done"].includes(it.field)) {
+    if (it.label === "Confirmed" && !it.superseded && ["deliverable", "pages", "features", "content", "design", "done"].includes(it.field)) {
       checklist.push({ text: it.text, status: "Confirmed" });
     }
   }
@@ -191,13 +222,14 @@ export function buildReview(request, ai) {
     if (f.status !== "Confirmed") checklist.push({ text: `${f.label}: To be confirmed`, status: f.status });
   }
 
-  return {
+  const sorted = sortItems(items);
+  const review = {
     request: text,
-    items: sortItems(items),
+    items: sorted,
     vagueTerms: vague,
     fields,
     checklist,
-    questions: buildQuestions(items, fields, ai),
+    questions: buildQuestions(items, fields, ai, changes),
     counts: {
       confirmed: items.filter((i) => i.label === "Confirmed").length,
       unclear: items.filter((i) => i.label === "Unclear").length,
@@ -206,6 +238,14 @@ export function buildReview(request, ai) {
     },
     mode: ai ? "ai+rules" : "rules-only",
   };
+  if (messages) {
+    review.messages = messages;
+    // Each change points at its item by position in review.items, for click-to-source.
+    review.changes = changes.map(({ item, ...c }) => ({ ...c, itemIdx: sorted.indexOf(item) }));
+    review.changeSummary = summarizeChanges(changes);
+    review.counts.changes = changes.length;
+  }
+  return review;
 }
 
 function sortItems(items) {
@@ -219,7 +259,7 @@ function questionKey(q) {
   return normalizeWithMap(q).norm;
 }
 
-function buildQuestions(items, fields, ai) {
+function buildQuestions(items, fields, ai, changes = []) {
   const out = [];
   const keys = new Set();
   const add = (question, field) => {
@@ -229,6 +269,11 @@ function buildQuestions(items, fields, ai) {
     keys.add(k);
     out.push({ question: question.trim(), field });
   };
+
+  // A verified contradiction is the most important thing to clear up.
+  for (const c of changes) {
+    if (c.type === "contradiction") add(`Earlier you wrote "${c.otherQuote}", but later "${c.quote}". Which one is right?`, c.field);
+  }
 
   // One question per open field, most important field first.
   const open = fields.filter((f) => f.status !== "Confirmed");
@@ -254,7 +299,12 @@ function buildQuestions(items, fields, ai) {
 
 export function toMarkdown(review) {
   const lines = ["# Draft project brief", ""];
-  lines.push("## Original request", "", ...review.request.split("\n").map((l) => `> ${l}`), "");
+  lines.push(review.messages ? "## Original conversation" : "## Original request", "", ...review.request.split("\n").map((l) => `> ${l}`), "");
+  if (review.changes?.length) {
+    lines.push("## Scope changes", "", review.changeSummary, "");
+    for (const c of review.changes) lines.push(`- ${changeLine(c)}`);
+    lines.push("");
+  }
   lines.push("## Brief", "");
   for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}${f.fromClient ? " (client answer)" : ""}`);
   lines.push("", "## Review", "");
@@ -275,6 +325,14 @@ export function toMarkdown(review) {
     for (const a of review.clientAnswers) lines.push(`- ${a.question}`, `  - ${a.text} (${a.status})`);
   }
   return lines.join("\n");
+}
+
+// One line per scope change, e.g. 'Budget changed: "₹10,000" (M1) → "₹15,000" (M4)'.
+export function changeLine(c) {
+  const label = BRIEF_FIELDS.find((f) => f.id === c.field)?.label || c.field;
+  if (c.type === "changed") return `${label} changed: "${c.from}" (M${c.fromMessage}) → "${c.to}" (M${c.message})`;
+  if (c.type === "contradiction") return `Contradiction (${label}): "${c.otherQuote}" (M${c.otherMessage}) vs "${c.quote}" (M${c.message})`;
+  return `Added later (M${c.message}): ${c.to} [${label}]`;
 }
 
 export function questionsToText(review) {
