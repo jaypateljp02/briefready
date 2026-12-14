@@ -2,9 +2,10 @@
 // Calls Gemini, then runs every result through the verifier before returning it.
 // If Gemini fails, it still returns a rule-only review so the app never breaks.
 
-import { buildPrompt, RESPONSE_SCHEMA } from "../src/core/prompt.js";
+import { buildPrompt, buildThreadPrompt, RESPONSE_SCHEMA } from "../src/core/prompt.js";
 import { buildReview } from "../src/core/verifier.js";
 import { MAX_INPUT_CHARS } from "../src/core/rules.js";
+import { parseThread, threadLimitError, MAX_THREAD_CHARS } from "../src/core/thread.js";
 
 // First model is the fastest; the second is a fallback for when Google reports high demand.
 const MODELS = process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
@@ -41,12 +42,12 @@ class GeminiError extends Error {
   }
 }
 
-async function callGemini(request, model, timeoutMs) {
+async function callGemini(prompt, model, timeoutMs) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("GEMINI_API_KEY is not set", false);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const body = {
-    contents: [{ role: "user", parts: [{ text: buildPrompt(request) }] }],
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0,
       responseMimeType: "application/json",
@@ -84,7 +85,7 @@ async function callGemini(request, model, timeoutMs) {
 }
 
 // Tries the models in turn (then the first again) until one answers or the time budget runs out.
-async function analyzeWithFallback(request) {
+async function analyzeWithFallback(prompt, attemptMs = ATTEMPT_TIMEOUT_MS) {
   const start = Date.now();
   const plan = MODELS.length > 1 ? [...MODELS, MODELS[0]] : [MODELS[0], MODELS[0]];
   let lastError = null;
@@ -92,7 +93,7 @@ async function analyzeWithFallback(request) {
     const remaining = TOTAL_BUDGET_MS - (Date.now() - start);
     if (remaining < 3000) break;
     try {
-      return { ai: await callGemini(request, plan[i], Math.min(ATTEMPT_TIMEOUT_MS, remaining)), error: null };
+      return { ai: await callGemini(prompt, plan[i], Math.min(attemptMs, remaining)), error: null };
     } catch (err) {
       lastError = err;
       if (!err.retryable) break;
@@ -116,13 +117,26 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
   const request = String(body?.request || "").trim();
+  const isThread = body?.mode === "thread";
   if (request.length < 5) return res.status(400).json({ error: "Please paste a project request (at least a few words)." });
-  if (request.length > MAX_INPUT_CHARS) return res.status(413).json({ error: `Request is too long. Limit is ${MAX_INPUT_CHARS} characters.` });
 
-  const { ai, error } = await analyzeWithFallback(request);
+  // A conversation is split into messages here, on the server, with the same parser the tests cover.
+  let messages = null;
+  if (isThread) {
+    messages = parseThread(request);
+    const limitError = threadLimitError(request, messages);
+    if (limitError) return res.status(request.length > MAX_THREAD_CHARS ? 413 : 400).json({ error: limitError });
+  } else if (request.length > MAX_INPUT_CHARS) {
+    return res.status(413).json({ error: `Request is too long. Limit is ${MAX_INPUT_CHARS} characters.` });
+  }
+
+  // Conversations produce longer answers, so each AI attempt may take a little longer.
+  const { ai, error } = isThread
+    ? await analyzeWithFallback(buildThreadPrompt(messages), 18000)
+    : await analyzeWithFallback(buildPrompt(request));
   const warning = ai ? null : `AI unavailable (${error?.message || "no response"}). Showing rule-based review only.`;
 
-  const review = buildReview(request, ai);
+  const review = buildReview(request, ai, { messages });
   // Nothing is stored or logged: the request only lives for this call.
   return res.status(200).json({ ...review, warning });
 }
