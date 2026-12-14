@@ -28,7 +28,7 @@ const STRINGS = {
 
     "reason.ok": "Clear answer.",
     "reason.no_answer": "No clear answer yet.",
-    "reason.vague": "\"{term}\" can mean different things. Please be more specific.",
+    "reason.vague": "\"{term}\" can mean different things to different people.",
     "reason.need_date": "Please give an exact date, e.g. 20 January.",
     "reason.need_amount": "Please give an amount, e.g. ₹15,000 or ₹10k–₹20k.",
     "reason.need_pages": "Please list the pages or give a number, e.g. Home, Menu, Contact.",
