@@ -256,13 +256,7 @@ export function toMarkdown(review) {
   const lines = ["# Draft project brief", ""];
   lines.push("## Original request", "", ...review.request.split("\n").map((l) => `> ${l}`), "");
   lines.push("## Brief", "");
-  for (const f of review.fields) {
-    let line = `- **${f.label}:** ${f.value}`;
-    // Answers from the client answer link are marked, so the reader knows where they came from.
-    if (f.source === "client" && f.value !== "To be confirmed") line += " (client answer)";
-    else if (f.clientAnswer && f.clientAnswer.status !== "Confirmed") line += ` (client said "${f.clientAnswer.text}", still unclear)`;
-    lines.push(line);
-  }
+  for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}`);
   lines.push("", "## Review", "");
   for (const label of LABELS) {
     const group = review.items.filter((i) => i.label === label);
