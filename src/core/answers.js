@@ -3,7 +3,7 @@
 // rules find a concrete detail (a date, an amount, a page list...). Vague
 // answers like "ASAP" or "cheap" stay Unclear, with a reason the client can act on.
 
-import { findVagueTerms } from "./verifier.js";
+import { findVagueTerms, toAsciiDigits } from "./verifier.js";
 import { t } from "./i18n.js";
 
 export const MAX_ANSWER_CHARS = 500;
@@ -58,7 +58,8 @@ function result(status, code, vars = {}) {
 // field: a brief field id (deadline, budget, pages, ...). text: the client's answer.
 // Returns { status: "Confirmed" | "Unclear", code, reason, term? }.
 export function verifyAnswer(field, text) {
-  const answer = String(text ?? "").slice(0, MAX_ANSWER_CHARS).trim();
+  // Devanagari digits become 0-9 for the checks below ("२० जनवरी", "₹१५,०००").
+  const answer = toAsciiDigits(String(text ?? "").slice(0, MAX_ANSWER_CHARS).trim());
   const plain = answer.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
   if (NON_ANSWERS.has(plain)) return result("Unclear", "no_answer");
 

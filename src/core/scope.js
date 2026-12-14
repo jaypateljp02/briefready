@@ -10,7 +10,7 @@
 //   in the messages it names. Otherwise the AI's claim is ignored.
 
 import { BRIEF_FIELDS } from "./rules.js";
-import { locateQuote, normalizeWithMap } from "./verifier.js";
+import { locateQuote, normalizeWithMap, toAsciiDigits } from "./verifier.js";
 
 // Fields that can only have one value at a time. Other fields are lists that grow.
 export const SINGLE_VALUE_FIELDS = ["deadline", "budget"];
@@ -149,7 +149,7 @@ function mark(item, change) {
 
 // Reads an amount like "₹15,000", "15k" or "1.5 lakh" as a number, or null.
 export function amountOf(text) {
-  const m = /(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|lacs?)?\b/i.exec(String(text));
+  const m = /(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|lacs?)?\b/i.exec(toAsciiDigits(text));
   if (!m) return null;
   const n = parseFloat(m[1].replace(/,/g, ""));
   const unit = (m[2] || "").toLowerCase();

@@ -12,17 +12,25 @@ const MAX_QUESTIONS = 8;
 
 // ---------- 1. Text normalisation with a position map ----------
 
+// Devanagari digits ०-९ -> 0-9, so "₹१५,०००" and "₹15,000" are the same amount.
+export function toAsciiDigits(text) {
+  return String(text).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+}
+
 // Lower-cases, straightens quotes, turns punctuation into spaces and collapses
 // spaces. Keeps a map from each normalised character back to the original
 // position, so a match can be highlighted in the original text.
+// \p{M} keeps combining marks (Hindi/Marathi vowel signs like ा ि े ं ्) inside
+// words; without it "दिन" and "दान" would both become "द न". The danda । and
+// double danda ॥ are punctuation (\p{P}), so they become spaces like "." does.
 export function normalizeWithMap(text) {
   let norm = "";
   const map = [];
   let lastWasSpace = true;
   for (let i = 0; i < text.length; i++) {
-    let ch = text[i].toLowerCase();
+    let ch = toAsciiDigits(text[i].toLowerCase());
     if (/[\u2018\u2019\u201C\u201D'"`]/.test(ch)) ch = " ";
-    const isWord = /[\p{L}\p{N}₹$€£%]/u.test(ch);
+    const isWord = /[\p{L}\p{M}\p{N}₹$€£%]/u.test(ch);
     if (isWord) {
       norm += ch;
       map.push(i);
@@ -63,7 +71,8 @@ function escapeRegex(s) {
 export function findVagueTerms(request) {
   const hits = [];
   for (const { term, question } of VAGUE_TERMS) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(term)}(?![\\p{L}\\p{N}])`, "giu");
+    // Whole words only; \p{M} so a vowel sign right after a match still counts as "inside a word".
+    const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(term)}(?![\\p{L}\\p{M}\\p{N}])`, "giu");
     for (const m of request.matchAll(re)) {
       hits.push({ term, text: m[0], start: m.index, end: m.index + m[0].length, question, field: TERM_FIELD[term] || "other" });
     }
@@ -132,7 +141,7 @@ export function buildReview(request, ai, options = {}) {
         // A deadline or budget is not confirmed if its only evidence is a vague word.
         if (label === "Confirmed" && (field === "deadline" || field === "budget")) {
           const vagueInside = vague.some((v) => v.field === field && overlaps(v, span));
-          if (vagueInside && !/\d/.test(item.quote)) {
+          if (vagueInside && !/\d/.test(toAsciiDigits(item.quote))) {
             item.label = "Unclear";
             item.note = "Uses vague wording, so it cannot be confirmed.";
           }
