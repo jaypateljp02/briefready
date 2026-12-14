@@ -256,7 +256,7 @@ export function toMarkdown(review) {
   const lines = ["# Draft project brief", ""];
   lines.push("## Original request", "", ...review.request.split("\n").map((l) => `> ${l}`), "");
   lines.push("## Brief", "");
-  for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}`);
+  for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}${f.fromClient ? " (client answer)" : ""}`);
   lines.push("", "## Review", "");
   for (const label of LABELS) {
     const group = review.items.filter((i) => i.label === label);
@@ -269,6 +269,11 @@ export function toMarkdown(review) {
   for (const c of review.checklist) lines.push(`- [ ] ${c.text}`);
   lines.push("", "## Questions for the client", "");
   review.questions.forEach((q, i) => lines.push(`${i + 1}. ${q.question}`));
+  // Answers that came back through the client link: [{ question, text, status }].
+  if (review.clientAnswers?.length) {
+    lines.push("", "## Client answers", "");
+    for (const a of review.clientAnswers) lines.push(`- ${a.question}`, `  - ${a.text} (${a.status})`);
+  }
   return lines.join("\n");
 }
 

@@ -39,8 +39,9 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
       </div>
 
       <p className="mt-4 text-xs text-slate-400">
-        Your text is sent to an AI model for analysis and is not stored. Remove phone numbers, emails or prices you
-        don&rsquo;t want to share.
+        Your text is sent to an AI model for analysis and is not stored on our server. Your last review stays only in
+        this browser until you click &ldquo;New request&rdquo;. Remove phone numbers, emails or prices you don&rsquo;t
+        want to share.
       </p>
 
       {error && (

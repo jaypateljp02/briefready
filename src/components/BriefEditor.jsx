@@ -1,20 +1,50 @@
+import { useEffect, useState } from "react";
+import { timeAgo, PLACEHOLDER } from "../core/clientAnswers.js";
+
+const FLASH_MS = 15000;
+
+// Re-render every 30 s so "2 min ago" stays true.
+function useNow(ms) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
+
 export default function BriefEditor({ fields, onChange }) {
+  const now = useNow(30000);
   return (
     <div className="space-y-3">
       {fields.map((field) => {
-        const isPlaceholder = field.value === "To be confirmed";
+        const isPlaceholder = field.value === PLACEHOLDER;
+        const latest = field.clientAnswers?.reduce((a, b) => ((b.answeredAt || 0) > (a.answeredAt || 0) ? b : a));
+        // Key changes when a new confirmed answer arrives, so the flash plays once per answer.
+        const fresh = field.fromClient && now - field.confirmedAt < FLASH_MS;
         return (
-          <label key={field.id} className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">{field.label}</span>
-            <input
-              type="text"
-              value={field.value}
-              onChange={(e) => onChange(field.id, e.target.value)}
-              className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500 ${
-                isPlaceholder ? "border-amber-400 bg-amber-50" : "border-slate-300"
-              }`}
-            />
-          </label>
+          <div key={`${field.id}-${field.confirmedAt || 0}`} className={`rounded-md ${fresh ? "flash-green" : ""}`}>
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium text-slate-700">{field.label}</span>
+              <input
+                type="text"
+                value={field.value}
+                onChange={(e) => onChange(field.id, e.target.value)}
+                className={`w-full rounded-md border px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500 ${
+                  field.fromClient ? "border-green-500 bg-green-50" : isPlaceholder ? "border-amber-400 bg-amber-50" : "border-slate-300"
+                }`}
+              />
+            </label>
+            {latest && (
+              <p className={`mt-1 text-xs ${latest.status === "Confirmed" ? "text-green-700" : "text-amber-800"}`}>
+                {latest.status === "Confirmed" ? (
+                  <>Answered by client · {timeAgo(latest.answeredAt, now)}{field.manual ? ` (client said “${latest.text}”)` : ""}</>
+                ) : (
+                  <>Client said “{latest.text}” · {timeAgo(latest.answeredAt, now)} · still unclear: {latest.reason}</>
+                )}
+              </p>
+            )}
+          </div>
         );
       })}
     </div>

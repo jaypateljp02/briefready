@@ -1,18 +1,42 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import InputPanel from "./components/InputPanel.jsx";
 import ReviewPanel from "./components/ReviewPanel.jsx";
 import { SAMPLES } from "./core/samples.js";
 import { MAX_INPUT_CHARS } from "./core/rules.js";
 
+// The current review and client link are kept in this browser only (localStorage),
+// so a refresh does not lose the connection to the client. "New request" clears it.
+const SESSION_KEY = "briefready:session";
+
+function loadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY));
+    return s && s.review && Array.isArray(s.fields) ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const [saved] = useState(loadSession);
   const [requestText, setRequestText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [review, setReview] = useState(null);
+  const [review, setReview] = useState(saved?.review || null);
 
-  const [fields, setFields] = useState([]);
-  const [checklist, setChecklist] = useState([]);
-  const [questions, setQuestions] = useState([]);
+  const [fields, setFields] = useState(saved?.fields || []);
+  const [checklist, setChecklist] = useState(saved?.checklist || []);
+  const [questions, setQuestions] = useState(saved?.questions || []);
+  const [link, setLink] = useState(saved?.link || null);
+
+  useEffect(() => {
+    try {
+      if (review) localStorage.setItem(SESSION_KEY, JSON.stringify({ review, fields, checklist, questions, link }));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Private mode or storage full: the app still works, it just won't survive a refresh.
+    }
+  }, [review, fields, checklist, questions, link]);
 
   const handleSubmit = async () => {
     const text = requestText.trim();
@@ -39,6 +63,7 @@ export default function App() {
       setFields(data.fields);
       setChecklist(data.checklist);
       setQuestions(data.questions);
+      setLink(null);
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {
@@ -53,6 +78,7 @@ export default function App() {
     setFields([]);
     setChecklist([]);
     setQuestions([]);
+    setLink(null);
   };
 
   if (review) {
@@ -65,6 +91,8 @@ export default function App() {
         setChecklist={setChecklist}
         questions={questions}
         setQuestions={setQuestions}
+        link={link}
+        setLink={setLink}
         onNewRequest={handleNewRequest}
       />
     );

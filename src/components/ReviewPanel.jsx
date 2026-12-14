@@ -1,16 +1,41 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import HighlightedRequest from "./HighlightedRequest.jsx";
 import ItemList from "./ItemList.jsx";
 import BriefEditor from "./BriefEditor.jsx";
 import ChecklistEditor from "./ChecklistEditor.jsx";
 import QuestionsEditor from "./QuestionsEditor.jsx";
 import CopyBar from "./CopyBar.jsx";
+import SharePanel from "./SharePanel.jsx";
+import { useClientLink } from "../useClientLink.js";
+import { applyClientAnswers, answerProgress, shareTitle } from "../core/clientAnswers.js";
 
 const TABS = ["Review", "Brief", "Checklist", "Questions"];
 
-export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, onNewRequest }) {
+export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, link, setLink, onNewRequest }) {
   const [activeTab, setActiveTab] = useState("Review");
   const [focused, setFocused] = useState(null);
+  const clientLink = useClientLink(link, setLink);
+
+  // What the Brief shows: the freelancer's fields plus verified client answers.
+  const shownFields = useMemo(() => applyClientAnswers(fields, link?.questions, link?.answers), [fields, link]);
+  const progress = link ? answerProgress(link.questions, link.answers) : null;
+  const clientAnswers = link
+    ? link.questions.filter((q) => link.answers?.[q.qid]).map((q) => ({ question: q.question, text: link.answers[q.qid].text, status: link.answers[q.qid].status }))
+    : [];
+
+  // Typing into a field makes it the freelancer's own value (it then wins over client answers).
+  const editField = (id, value) =>
+    setFields((prev) => {
+      if (prev.some((f) => f.id === id)) return prev.map((f) => (f.id === id ? { ...f, value, manual: true } : f));
+      const shown = shownFields.find((f) => f.id === id);
+      return [...prev, { id, label: shown.label, status: shown.status, value, manual: true }];
+    });
+
+  // Before starting a new link, keep the answers already merged into the Brief.
+  const discardLink = () => {
+    setFields(shownFields.map(({ clientAnswers: _a, answeredAt: _b, confirmedAt: _c, ...f }) => f));
+    setLink(null);
+  };
 
   const focusItem = (idx) => setFocused({ idx, nonce: Date.now() });
 
@@ -28,6 +53,16 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
           <span className="rounded-full bg-green-100 px-3 py-1 text-green-800">{counts.confirmed} confirmed</span>
           <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-800">{counts.unclear} unclear</span>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">{counts.missing} missing</span>
+          {progress && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("Brief")}
+              className="rounded-full border border-green-300 px-3 py-1 text-green-800 hover:bg-green-50"
+              aria-live="polite"
+            >
+              Client answered {progress.answered} of {progress.total} · {progress.confirmed} confirmed
+            </button>
+          )}
         </div>
         <button
           type="button"
@@ -85,17 +120,27 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
 
           {activeTab === "Review" && <ItemList items={review.items} focused={focused} onItemClick={focusItem} />}
           {activeTab === "Brief" && (
-            <BriefEditor
-              fields={fields}
-              onChange={(id, value) => setFields(fields.map((f) => (f.id === id ? { ...f, value } : f)))}
-            />
+            <BriefEditor fields={shownFields} onChange={editField} />
           )}
           {activeTab === "Checklist" && <ChecklistEditor checklist={checklist} onChange={setChecklist} />}
-          {activeTab === "Questions" && <QuestionsEditor questions={questions} onChange={setQuestions} />}
+          {activeTab === "Questions" && (
+            <>
+              <SharePanel
+                link={link}
+                questions={questions}
+                onSend={() => clientLink.send(shareTitle(shownFields), questions)}
+                onClose={clientLink.close}
+                onDiscard={discardLink}
+                busy={clientLink.busy}
+                error={clientLink.error}
+              />
+              <QuestionsEditor questions={questions} onChange={setQuestions} />
+            </>
+          )}
         </section>
       </div>
 
-      <CopyBar review={review} fields={fields} checklist={checklist} questions={questions} />
+      <CopyBar review={review} fields={shownFields} checklist={checklist} questions={questions} clientAnswers={clientAnswers} />
     </div>
   );
 }

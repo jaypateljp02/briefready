@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { toMarkdown } from "../core/verifier.js";
 
-export default function CopyBar({ review, fields, checklist, questions }) {
+export default function CopyBar({ review, fields, checklist, questions, clientAnswers }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
-    const updatedReview = { ...review, fields, checklist, questions };
+    const updatedReview = { ...review, fields, checklist, questions, clientAnswers };
     const text = toMarkdown(updatedReview);
     try {
       await navigator.clipboard.writeText(text);
