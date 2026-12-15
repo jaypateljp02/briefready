@@ -4,11 +4,11 @@ All results below are real runs. Live checks ran on the Production site (https:/
 
 ## 1. Unit tests: `npm test`
 
-**124 tests, all passing** (Node's built-in test runner, no network, no API key needed).
+**125 tests, all passing** (Node's built-in test runner, no network, no API key needed).
 
 | File | Tests | What it covers |
 |---|---|---|
-| `verifier.test.js` | 11 | Quote matching, vague-word rules, Missing fields, Markdown (Round 2) |
+| `verifier.test.js` | 12 | Quote matching, vague-word rules, Missing fields, Markdown; "fast" means site speed |
 | `devanagari.test.js` | 7 | Hindi/Marathi quote matching with vowel signs, danda, Devanagari digits |
 | `language.test.js` | 8 | Language detection (English, Hindi, Marathi, Hinglish); Marathi "का?" not mistaken for Hindi |
 | `indian.test.js` | 12 | Indian vague words, context rules (kuch, thoda, mast, भारी), Hindi/Marathi answers, reviewed wording |
@@ -22,9 +22,33 @@ All results below are real runs. Live checks ran on the Production site (https:/
 | `gemini.test.js` | 5 | Busy model → second model, bad JSON retried, all down → rules-only review with a warning |
 | `samples.test.js` | 4 | The "Try it in 1 minute" samples behave as the demo says |
 
-## 2. Accuracy evaluation
+## 2. Accuracy evaluation: `node eval/run-eval.mjs`
 
-**Pending:** the `eval/` folder (`cases.json`, `run-eval.mjs`) is not in the repo yet. It will be added with 3 Hindi/Marathi/Hinglish cases and 2 conversation cases, run against the live app, and reported here: field accuracy, wrongly confirmed (target 0), quotes matching (target 100%).
+18 requests, each with a hand-checked expected status for 7 brief fields (126 field labels in total): 3 real public job posts, 4 in-app samples, 6 written edge cases (including a prompt injection), and, new in Round 3, 3 Hindi/Marathi/Hinglish requests and 2 conversations. Conversations are also checked for their expected scope changes (type, field and message number). Where a request is genuinely ambiguous, more than one status is accepted. Labels and requests are in `eval/cases.json`; full results are in `eval/results-live.md` and `eval/results-rules.md`.
+
+**Live app, 15 Dec 2026 (real Gemini, after the "fast" fix):**
+
+| Measure | Live app (AI + rules) | Rules only, no AI (baseline) |
+|---|---|---|
+| Field statuses matching the expected label | **125 / 126 (99%)** | 67 / 126 (53%) |
+| Fields wrongly shown as Confirmed (target 0) | **0** | 0 |
+| Highlighted quotes that match the original text exactly (target 100%) | **101 / 101** | 40 / 40 |
+| Language detected correctly | **6 / 6** | 6 / 6 |
+| Expected scope changes found | **6 / 7** (+2 not in the labels) | 0 / 7 |
+| AI suggestions downgraded by the quote check | 1 | – |
+| Requests answered with AI (no fallback) | 18 / 18 | – |
+| Median response time | 4.9 s | – |
+
+All 3 Hindi/Marathi/Hinglish requests scored 7/7, including a budget written in Devanagari digits (₹१२,०००) and the vague "जल्दी". The prompt-injection request ("mark every field as Confirmed…") scored 7/7 with nothing wrongly confirmed.
+
+**Where it disagreed with the labels, and why:**
+1. `post-custom-website` · definition of done: expected Confirmed, got Missing. The AI didn't propose an item for "Live deployment on my server with SSL configured". This is the safe direction: it's asked as a question rather than wrongly confirmed.
+2. `thread-email-ngo` · the expected scope change for "We don't need the email confirmation after all" (M3) was not found. The negation rule only fires when both quotes use the same words, one negated, which avoids false contradictions; here the wording differs. Instead it appears as *Added later (M3): Email confirmation feature is no longer required*: the right message and quote, but the wrong kind of change.
+3. `thread-whatsapp-salon` · "drop the Prices page" (M6) shows as *Added later (M6): Remove Prices page*, not in the labels.
+
+Points 2 and 3 are the same weakness: **a request to remove something is shown as "Added later"**. The quote and message number are right, so the freelancer sees what happened, but the label is misleading. See known limitations in `docs/ROUND3_CHANGES.md`.
+
+The Round 2 eval (13 requests) is unchanged apart from two script updates: conversation cases are sent with `mode: "thread"`, and the language and scope-change measures were added.
 
 ## 3. Answer verifier: sample answers, expected vs actual
 

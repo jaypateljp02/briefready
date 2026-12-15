@@ -60,6 +60,7 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 | Copy bar no longer covers content on phones | Done (sticky only on wider screens) |
 | A manually edited brief field becomes "Confirmed (edited by you)" | Done (also in the Markdown; a cleared field is Missing again) |
 | Page title and description meta tags for link previews | Done |
+| "fast" no longer makes the deadline Unclear (real job posts use it for site speed, e.g. "fast-loading") | Done (it maps to "other"; its question asks which meaning) |
 | "Usually takes 2–5 seconds" under the button | Done |
 | Devanagari quote matching (found in review) | Done (see improvement 3) |
 
@@ -69,12 +70,17 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 - **Open client view** next to the QR code, so one laptop is enough.
 - Clear states everywhere: loading text, a 15-second timeout with "Try again" on the client page, an expired-link page, an AI-busy warning, and a database-not-connected message.
 
+## Measured accuracy
+
+The Round 2 eval now has 18 requests: 3 Hindi/Marathi/Hinglish requests and 2 conversations were added. On the live app: **125/126 field statuses match the hand-checked labels, 0 fields wrongly Confirmed, 101/101 quotes exact, 6/6 languages detected, 6/7 expected scope changes found.** See `TESTING.md`, section 2.
+
 ## Known limitations
 
 - **Vague-word lists can't cover every phrasing**, especially in Hinglish, where spelling varies a lot ("jldi", "jaldi"). Missed words are a gap, never a wrong Confirmed: the AI still flags many of them, and the field stays Unclear or Missing unless the quote is found.
 - **Short Devanagari text with no marker words defaults to Hindi** (e.g. "बजेट किती लागेल?"). The freelancer can still pick मराठी for the client link.
 - **AI-dependent parts vary between runs.** The AI may phrase items differently or miss a requirement; anything it misses shows as Missing. Scope changes depend on the AI giving the right message number for each item.
 - **Translation quality** of AI-written questions is checked only for the client's quoted words and the script, not for meaning. Template questions are fully reviewed.
+- **A request to remove something is shown as "Added later".** For example, "drop the Prices page" appears as *Added later (M6): Remove Prices page*. The message and quote are right, but the label is misleading. "We don't need X" is shown as a contradiction only when it uses the same words as the earlier request; otherwise it also appears as *Added later*. Found by the eval.
 - **Polling, not push:** answers appear within about 4 s, not instantly.
 - **One-off failures in testing.** Twice during live checks a request failed once (an English client-link save, and a translation call). Neither repeated in later runs (3 client-link runs in a row and repeated translation calls all passed), and both happened around the time of local network resets. When translation fails, the reviewed template questions are used automatically. See `TESTING.md`.
 - **Not tested on physical phones** by us; tested at 360 px phone width in a real Chrome browser. A real-user check with 2–3 people is planned if time allows.

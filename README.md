@@ -46,6 +46,20 @@ The AI (Google Gemini) only *suggests*. Plain JavaScript decides, and it does so
 
 This also protects against prompt injection: text inside a request cannot make anything Confirmed, because the verifier decides, not the model.
 
+## Measured accuracy
+
+`node eval/run-eval.mjs` runs 18 hand-labelled requests against the live app: real job posts, the samples, edge cases including a prompt injection, Hindi/Marathi/Hinglish requests and conversations. Results from 15 Dec 2026:
+
+| Measure | Result |
+|---|---|
+| Brief-field statuses matching the hand-checked label | 125 / 126 (99%) |
+| Fields wrongly shown as Confirmed | **0** |
+| Highlighted quotes matching the original text exactly | 101 / 101 |
+| Language detected correctly | 6 / 6 |
+| Expected scope changes found in conversations | 6 / 7 |
+
+Rules alone, without the AI, score 53%, also with 0 wrongly confirmed: the AI finds more, and the verifier keeps it honest. Details and the disagreements are in `TESTING.md`.
+
 ## Architecture
 
 ```
@@ -75,7 +89,7 @@ Vercel functions (Mumbai, bom1) ────────────────
 | `src/core/rules.js`, `prompt.js`, `samples.js` | Fields and vague words, Gemini prompts, demo samples |
 | `api/` | The 6 Vercel functions above |
 | `src/components/` | Input, review, brief, share panel, scope changes, timeline, client page |
-| `test/` | 124 automated tests (`npm test`) |
+| `test/` | 125 automated tests (`npm test`) |
 
 ## Privacy
 
@@ -90,7 +104,7 @@ Requires Node 20+.
 
 ```bash
 npm install
-npm test          # 124 tests
+npm test          # 125 tests
 npm run dev       # UI at http://localhost:5173
 ```
 
