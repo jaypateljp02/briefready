@@ -1,7 +1,7 @@
 // Run with: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { questionsInLanguage, acceptTranslation, quotedWords, localQuestion } from "../src/core/questionLang.js";
+import { questionsInLanguage, acceptTranslation, quotedWords, localQuestion, dropAddedQuotes } from "../src/core/questionLang.js";
 import { buildReview } from "../src/core/verifier.js";
 import translate, { buildTranslatePrompt } from "../api/translate.js";
 
@@ -102,4 +102,19 @@ test("the translate prompt keeps quotes and treats questions as data", () => {
   assert.match(p, /Marathi/);
   assert.match(p, /inside double quotes/);
   assert.match(p, /<<<QUESTIONS_START>>>\n1\. When you say "jaldi"\?\n<<<QUESTIONS_END>>>/);
+});
+
+test("quotes the AI added are removed, the client's own quotes stay (seen live)", async () => {
+  assert.equal(dropAddedQuotes("What is your budget for this project?", "इस प्रोजेक्ट के लिए आपका \"budget\" क्या है?"), "इस प्रोजेक्ट के लिए आपका budget क्या है?");
+  assert.equal(dropAddedQuotes("Should the \"मेनू\" page show prices?", "क्या \"मेनू\" पेज पर \"दाम\" दिखने चाहिए?"), "क्या \"मेनू\" पेज पर दाम दिखने चाहिए?");
+  const out = await questionsInLanguage([{ question: "Would you like the online ordering feature?", field: "features", source: "ai" }], "mr",
+    async () => ["तुम्हाला \"ऑनलाइन ऑर्डरिंग\" फीचर सुरू करायचे आहे का?"]);
+  assert.equal(out[0].via, "ai");
+  assert.equal(out[0].text, "तुम्हाला ऑनलाइन ऑर्डरिंग फीचर सुरू करायचे आहे का?");
+});
+
+test("the translate prompt asks for no extra quotes and uses the right everyday words", () => {
+  assert.match(buildTranslatePrompt(["a?"], "hi"), /Do NOT add quotation marks/);
+  assert.match(buildTranslatePrompt(["a?"], "mr"), /बजेट/);
+  assert.doesNotMatch(buildTranslatePrompt(["a?"], "mr"), /"बजट"/);
 });

@@ -16,6 +16,13 @@ export function quotedWords(text) {
   return [...String(text).matchAll(QUOTED)].map((m) => m[1].trim()).filter(Boolean);
 }
 
+// Removes quote marks the AI added around words that were not quoted in the original
+// (e.g. "budget"), keeping the words themselves. Quotes from the original stay.
+export function dropAddedQuotes(original, translated) {
+  const keep = new Set(quotedWords(original));
+  return translated.replace(QUOTED, (m, inner) => (keep.has(inner.trim()) ? m : inner));
+}
+
 // A translation is accepted only if it is a non-empty string, is in Devanagari,
 // and keeps every quoted word of the original.
 export function acceptTranslation(original, translated) {
@@ -53,8 +60,9 @@ export async function questionsInLanguage(questions, lang, translate) {
   }
   need.forEach((i, k) => {
     const t = Array.isArray(translated) ? translated[k] : null;
-    out[i] = acceptTranslation(out[i].question, t)
-      ? { ...out[i], text: t.trim(), via: "ai" }
+    const tidy = typeof t === "string" ? dropAddedQuotes(out[i].question, t.trim()) : t;
+    out[i] = acceptTranslation(out[i].question, tidy)
+      ? { ...out[i], text: tidy, via: "ai" }
       : { ...out[i], text: templateQuestion(lang, out[i].field), via: "fallback" };
   });
   return out;
