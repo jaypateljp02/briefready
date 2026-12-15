@@ -1,5 +1,5 @@
 {
-  "note": "Expected status per brief field. A list means more than one answer is acceptable (the request is genuinely ambiguous). Labels proposed by Claude, reviewed by Jay. Round 3 adds lang-* and thread-* cases; thread cases also list the expected scope changes (type, field, message number).",
+  "note": "Expected status per brief field. A list means more than one answer is acceptable (the request is genuinely ambiguous). Labels proposed by Claude, reviewed by Jay. Round 3 adds lang-* and thread-* cases; thread cases also list the expected scope changes (type, field, message number). A client withdrawing something they asked for earlier is \"removed\".",
   "fields": [
     "deliverable",
     "pages",
@@ -382,6 +382,11 @@
           "type": "changed",
           "field": "budget",
           "message": 6
+        },
+        {
+          "type": "removed",
+          "field": "pages",
+          "message": 6
         }
       ]
     },
@@ -421,7 +426,7 @@
           "message": 3
         },
         {
-          "type": "contradiction",
+          "type": "removed",
           "field": "features",
           "message": 3
         }

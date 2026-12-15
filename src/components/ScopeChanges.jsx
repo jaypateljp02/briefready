@@ -4,6 +4,7 @@ import { changeLine } from "../core/verifier.js";
 const COLORS = {
   added: "border-blue-200 hover:bg-blue-50",
   changed: "border-purple-200 hover:bg-purple-50",
+  removed: "border-orange-200 hover:bg-orange-50",
   contradiction: "border-red-200 hover:bg-red-50",
 };
 

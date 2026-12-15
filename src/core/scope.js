@@ -6,8 +6,11 @@
 // - "Added later": a requirement that first appears in a later message.
 // - "Changed": a later message gives a different deadline or budget. The newest
 //   value goes in the brief; the older one is kept as history.
-// - "Contradiction": only when the AI flags one AND both quotes are found by code
-//   in the messages it names. Otherwise the AI's claim is ignored.
+// - "Removed": a later message asks to drop something ("drop the Prices page"). Only when
+//   its quote has a removal word AND shares a key word with an earlier item of the same
+//   field; otherwise it keeps its normal label.
+// - "Contradiction": the same requirement once with "no/not" (found by code), or one the
+//   AI flags when code finds both quotes in the messages it names. Otherwise ignored.
 
 import { BRIEF_FIELDS } from "./rules.js";
 import { locateQuote, normalizeWithMap, toAsciiDigits } from "./verifier.js";
@@ -52,6 +55,28 @@ export function negates(a, b) {
   return ca !== "" && ca === coreWords(b) && NEGATION.test(a) !== NEGATION.test(b);
 }
 
+// Words that ask to take something out, in English, Hinglish, Hindi and Marathi.
+const REMOVAL = new RegExp(
+  "(?:^|[^\\p{L}\\p{M}])(?:remove|removed|drop|delete|cancel|leave out|take out|no longer|not needed|not required|" +
+  "don'?t need|do not need|don'?t want|do not want|hata do|hatao|hata dena|nahi chahiye|nahin chahiye|mat dalo|mat daalo|" +
+  "हटा दो|हटा दें|हटाना|हटाइए|नहीं चाहिए|ज़रूरत नहीं|जरूरत नहीं|काढून टाका|काढा|नको|गरज नाही)(?=$|[^\\p{L}\\p{M}])",
+  "iu",
+);
+// Words too general to show that two items are about the same thing.
+const GENERIC = new Set(["page", "pages", "screen", "screens", "feature", "features", "option", "options", "section", "sections",
+  "website", "site", "app", "button", "form", "after", "all", "more", "also", "remove", "drop", "delete", "cancel", "longer",
+  "need", "want", "please", "our", "my", "this", "that", "with", "from", "and", "sorry", "max", "just",
+  "पेज", "पेजेस", "फीचर", "वेबसाइट", "साइट", "ऐप", "ॲप"]);
+function keyWords(text) {
+  return new Set(normalizeWithMap(text).norm.split(" ").filter((w) => w.length >= 3 && !FILLER.has(w) && !GENERIC.has(w)));
+}
+export function isRemoval(laterItem, earlierItem) {
+  if (!REMOVAL.test(laterItem.quote || "")) return false;
+  const mine = keyWords(`${laterItem.quote} ${laterItem.text}`);
+  const theirs = keyWords(`${earlierItem.quote || ""} ${earlierItem.text}`);
+  return [...mine].some((w) => theirs.has(w));
+}
+
 const label = (field) => BRIEF_FIELDS.find((f) => f.id === field)?.label || field;
 const same = (a, b) => normalizeWithMap(a).norm === normalizeWithMap(b).norm;
 
@@ -92,7 +117,10 @@ export function detectChanges(items, messages, request) {
     } else {
       const seen = [];
       for (const it of confirmed) {
-        if (it.message > base && !seen.some((s) => same(s.text, it.text))) {
+        const removes = seen.find((s) => s.message < it.message && isRemoval(it, s));
+        if (removes) {
+          changes.push(mark(it, { type: "removed", field: f.id, message: it.message, to: it.text, quote: it.quote, fromMessage: removes.message, from: removes.text }));
+        } else if (it.message > base && !seen.some((s) => same(s.text, it.text))) {
           changes.push(mark(it, { type: "added", field: f.id, message: it.message, to: it.text, quote: it.quote }));
         }
         seen.push(it);
@@ -108,7 +136,7 @@ export function detectChanges(items, messages, request) {
     for (const old of items) {
       if (old !== it && old.span && old.span.start < otherSpan.end && otherSpan.start < old.span.end) old.superseded = true;
     }
-    const i = changes.findIndex((c) => c.item === it && c.type === "added");
+    const i = changes.findIndex((c) => c.item === it && (c.type === "added" || c.type === "removed"));
     if (i !== -1) changes.splice(i, 1);
     changes.push(mark(it, {
       type: "contradiction", field: it.field, message: it.message, quote: it.quote,
@@ -163,6 +191,7 @@ export function summarizeChanges(changes) {
   const added = {};
   for (const c of changes) {
     if (c.type === "added") added[c.field] = (added[c.field] || 0) + 1;
+    if (c.type === "removed") parts.push(c.field === "pages" ? "1 page removed" : c.field === "features" ? "1 feature removed" : `${label(c.field).toLowerCase()}: 1 item removed`);
     if (c.type === "changed") {
       if (c.field === "budget") {
         const from = amountOf(c.from);

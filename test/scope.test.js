@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildReview, toMarkdown } from "../src/core/verifier.js";
 import { parseThread } from "../src/core/thread.js";
-import { amountOf, summarizeChanges, negates, timeOf, withinMinutes } from "../src/core/scope.js";
+import { amountOf, summarizeChanges, negates, timeOf, withinMinutes, isRemoval } from "../src/core/scope.js";
 
 const THREAD = `12/12/26, 10:15 pm - Priya: Hi! Need a website for my bakery. Budget ₹10,000. Deadline 10 January.
 12/12/26, 10:16 pm - Priya: Pages: Home, Menu, Contact
@@ -171,4 +171,65 @@ test("single messages are unchanged: no conversation fields", () => {
   const r = buildReview("Need a modern bakery website", null);
   assert.equal(r.messages, undefined);
   assert.equal(r.changes, undefined);
+});
+
+// ---- "Removed": a removal word AND a key word shared with an earlier item of the field ----
+const SALON = `03/12/26, 11:02 am - Sneha: Hi, I need a website for my salon Glow
+03/12/26, 11:03 am - Sneha: Pages: Home, Services, Prices and Contact. Budget ₹18,000
+03/12/26, 11:20 am - Jay: Great! Any deadline?
+07/12/26, 9:30 am - Sneha: Sorry, budget is now ₹14,000 max, and drop the Prices page`;
+const salonReview = (later) => buildReview(SALON, { items: [
+  { field: "pages", text: "Home, Services, Prices and Contact pages", label: "Confirmed", quote: "Pages: Home, Services, Prices and Contact", message: 2 },
+  { field: "budget", text: "₹18,000", label: "Confirmed", quote: "Budget ₹18,000", message: 2 },
+  { field: "budget", text: "₹14,000", label: "Confirmed", quote: "budget is now ₹14,000 max", message: 4 },
+  later,
+], questions: [] }, { messages: parseThread(SALON) });
+
+test("'drop the Prices page' after the pages were listed is Removed, not Added later", () => {
+  const r = salonReview({ field: "pages", text: "Remove Prices page", label: "Confirmed", quote: "drop the Prices page", message: 4 });
+  const c = r.changes.find((x) => x.field === "pages");
+  assert.equal(c.type, "removed");
+  assert.equal(c.message, 4);
+  assert.equal(c.fromMessage, 2);
+  assert.match(changeLineOf(r), /Removed \(M4\): Remove Prices page \[Pages or screens\], asked for in M2/);
+  assert.match(r.changeSummary, /1 page removed/);
+  assert.ok(r.fields.find((f) => f.id === "pages").history.some((h) => h.removed && h.message === 4));
+  assert.match(toMarkdown(r), /- Removed \(M4\)/);
+});
+const changeLineOf = (r) => toMarkdown(r).split("\n").find((l) => l.startsWith("- Removed")) || "";
+
+test("a removal word without a shared key word keeps the normal label", () => {
+  // "remove the About page": no earlier pages item mentions About.
+  const t = "03/12/26, 11:02 am - Sneha: Pages: Home and Services\n03/12/26, 11:20 am - Jay: Ok\n05/12/26, 9:00 am - Sneha: Please remove the About page";
+  const r = buildReview(t, { items: [
+    { field: "pages", text: "Home and Services pages", label: "Confirmed", quote: "Pages: Home and Services", message: 1 },
+    { field: "pages", text: "Remove About page", label: "Confirmed", quote: "remove the About page", message: 3 },
+  ], questions: [] }, { messages: parseThread(t) });
+  assert.deepEqual(r.changes.map((c) => [c.type, c.message]), [["added", 3]]);
+  assert.equal(isRemoval({ quote: "remove the About page", text: "Remove About page" }, { quote: "Pages: Home, Services, Prices and Contact", text: "Home, Services pages" }), false);
+  assert.equal(isRemoval({ quote: "dropdown menu please", text: "Dropdown menu" }, { quote: "a menu page", text: "Menu page" }), false, "'drop' inside 'dropdown' is not a removal word");
+});
+
+test("'no online payment' in the FIRST message is never Removed (nothing to remove yet)", () => {
+  const t = "12/12/26, 10:00 am - Priya: Website for my bakery with a menu. No online payment, only WhatsApp orders.\n12/12/26, 10:30 am - Jay: Noted!";
+  const r = buildReview(t, { items: [
+    { field: "features", text: "Menu", label: "Confirmed", quote: "with a menu", message: 1 },
+    { field: "features", text: "No online payment", label: "Confirmed", quote: "No online payment", message: 1 },
+  ], questions: [] }, { messages: parseThread(t) });
+  assert.deepEqual(r.changes, []);
+  assert.ok(!r.items.some((i) => i.change === "removed"));
+});
+
+test("a later 'X' that was 'no X' before stays a Contradiction (existing rule wins)", () => {
+  assert.deepEqual(byType("contradiction").map((c) => c.message), [6]);
+  assert.equal(byType("removed").length, 0);
+});
+
+test("removal words in Hinglish, Hindi and Marathi", () => {
+  const earlier = { quote: "Ek Gallery page bhi add kar do", text: "Gallery page" };
+  assert.equal(isRemoval({ quote: "Gallery hata do", text: "Remove gallery" }, earlier), true);
+  assert.equal(isRemoval({ quote: "gallery nahi chahiye ab", text: "No gallery" }, earlier), true);
+  assert.equal(isRemoval({ quote: "गैलरी पेज हटा दो", text: "Remove gallery page" }, { quote: "गैलरी पेज भी चाहिए", text: "Gallery page" }), true);
+  assert.equal(isRemoval({ quote: "मेनू पेज नको", text: "No menu page" }, { quote: "मेनू आणि संपर्क पेज हवं", text: "Menu and contact pages" }), true);
+  assert.equal(isRemoval({ quote: "Gallery page bhi add kar do", text: "Gallery page" }, earlier), false, "no removal word");
 });

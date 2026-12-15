@@ -225,7 +225,7 @@ export function buildReview(request, ai, options = {}) {
       field.history = confirmed
         .filter((it) => it.message != null)
         .sort((a, b) => a.message - b.message)
-        .map((it) => ({ text: it.text, message: it.message, ...(it.superseded ? { replaced: true } : {}) }));
+        .map((it) => ({ text: it.text, message: it.message, ...(it.superseded ? { replaced: true } : {}), ...(it.change === "removed" ? { removed: true } : {}) }));
     }
     return field;
   }).filter((f) => f.status !== null);
@@ -358,6 +358,7 @@ export function toMarkdown(review) {
 export function changeLine(c) {
   const label = BRIEF_FIELDS.find((f) => f.id === c.field)?.label || c.field;
   if (c.type === "changed") return `${label} changed: "${c.from}" (M${c.fromMessage}) → "${c.to}" (M${c.message})`;
+  if (c.type === "removed") return `Removed (M${c.message}): ${c.to} [${label}], asked for in M${c.fromMessage}: "${c.from}"`;
   if (c.type === "contradiction") return `Contradiction (${label}): "${c.otherQuote}" (M${c.otherMessage}) vs "${c.quote}" (M${c.message})`;
   return `Added later (M${c.message}): ${c.to} [${label}]`;
 }

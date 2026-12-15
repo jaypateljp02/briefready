@@ -46,7 +46,7 @@ export default function BriefEditor({ fields, onChange }) {
                 History:{" "}
                 {field.history.map((h, i) => (
                   <span key={i}>
-                    {i > 0 && (field.history[i - 1].replaced ? " → " : " + ")}
+                    {i > 0 && (h.removed ? " − " : field.history[i - 1].replaced ? " → " : " + ")}
                     <span className={h.replaced ? "line-through" : ""}>{h.text}</span> (M{h.message})
                   </span>
                 ))}
