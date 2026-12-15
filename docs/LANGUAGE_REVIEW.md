@@ -73,6 +73,16 @@ Shown after "Could you be more specific?" when an answer is not clear enough.
 | features | Which features are included in "{term}"? | "{term}" में कौन-कौन से फ़ीचर शामिल हैं? | "{term}" मध्ये कोणते फीचर्स येतात? |  |
 | other | What exactly, or how many exactly, when you say "{term}"? | "{term}" से आपका मतलब ठीक-ठीक कितना या क्या है? | "{term}" म्हणजे नक्की किती किंवा काय? |  |
 
+### When the client said two different things
+
+`{before}` and `{after}` are the client's own words, copied exactly.
+
+| English | Hindi | Marathi | OK? |
+| --- | --- | --- | --- |
+| Earlier you wrote "{before}", but later "{after}". Which one is right? | पहले आपने लिखा था "{before}", लेकिन बाद में "{after}"। इनमें से कौन-सा सही है? | आधी तुम्ही "{before}" असं लिहिलं होतं, पण नंतर "{after}". यापैकी काय बरोबर आहे? |  |
+
+Other questions (written by the AI or by the freelancer) are translated by the AI when the link is sent. Code accepts a translation only if it is in Devanagari and keeps every word in quotes unchanged; otherwise the field's question from section 3 is used. The freelancer sees which questions were AI-translated before sending.
+
 ## 5. Vague words
 
 Each word is flagged as Unclear in a request or a client answer, for the field shown.

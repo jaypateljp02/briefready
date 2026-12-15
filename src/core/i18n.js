@@ -2,8 +2,7 @@
 // English, plus DRAFT Hindi ("hi") and Marathi ("mr") waiting for Jay's review.
 // t(lang, key, vars) falls back to English when a language or key is missing.
 
-// Hindi and Marathi are switched on only after the review (no UI uses them yet).
-export const LANGUAGES = ["en"];
+export const LANGUAGES = ["en", "hi", "mr"];
 
 const STRINGS = {
   en: {
@@ -177,6 +176,16 @@ export const VAGUE_QUESTIONS = {
     mr: "\"{term}\" म्हणजे नक्की किती किंवा काय?",
   },
 };
+
+// Question about a contradiction found in a conversation. {before} / {after} = the client's own words.
+export const CONTRADICTION_QUESTION = {
+  en: "Earlier you wrote \"{before}\", but later \"{after}\". Which one is right?",
+  hi: "पहले आपने लिखा था \"{before}\", लेकिन बाद में \"{after}\"। इनमें से कौन-सा सही है?",
+  mr: "आधी तुम्ही \"{before}\" असं लिहिलं होतं, पण नंतर \"{after}\". यापैकी काय बरोबर आहे?",
+};
+
+// Names shown in the language selector.
+export const LANGUAGE_LABELS = { en: "English", hi: "हिंदी", mr: "मराठी" };
 
 // Template question in a language: about a vague word if given, otherwise about the field.
 export function templateQuestion(lang, field, term) {

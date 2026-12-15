@@ -63,14 +63,16 @@ export function useClientLink(link, setLink) {
     };
   }, [id, token, finished, setLink]);
 
-  const send = async (title, questions) => {
+  // questions: [{ field, question, text }], where text is in the client's language.
+  const send = async (title, all, language = "en") => {
+    const questions = all.filter((q) => (q.text || q.question || "").trim()); // same filter as the server, so indexes line up
     setBusy(true);
     setError(null);
     try {
       const res = await fetch("/api/share", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, language: "en", questions: questions.map(({ field, question }) => ({ field, question })) }),
+        body: JSON.stringify({ title, language, questions: questions.map(({ field, question, text }) => ({ field, question: text || question })) }),
       });
       const body = await readJson(res);
       if (!res.ok) return setError(body.error || `Could not create the link (${res.status}).`);
@@ -79,7 +81,9 @@ export function useClientLink(link, setLink) {
         ownerToken: body.ownerToken,
         clientUrl: body.clientUrl,
         expiresAt: body.expiresAt,
-        questions: body.questions,
+        language,
+        // The English original stays only in this browser, so the freelancer can read every question.
+        questions: body.questions.map((q, i) => ({ ...q, original: language === "en" ? undefined : questions[i]?.question })),
         answers: {},
         closed: false,
       });

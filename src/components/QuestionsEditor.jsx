@@ -7,7 +7,7 @@ export default function QuestionsEditor({ questions, onChange }) {
 
   const updateText = (idx, question) => {
     const next = questions.slice();
-    next[idx] = { ...next[idx], question };
+    next[idx] = { ...next[idx], question, source: "custom" }; // no longer the template text
     onChange(next);
   };
 
@@ -25,7 +25,7 @@ export default function QuestionsEditor({ questions, onChange }) {
 
   const add = () => {
     if (!newText.trim()) return;
-    onChange([...questions, { question: newText.trim(), field: "other" }]);
+    onChange([...questions, { question: newText.trim(), field: "other", source: "custom" }]);
     setNewText("");
   };
 

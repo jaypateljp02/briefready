@@ -40,6 +40,7 @@ export default function ClientPage({ id }) {
         setDrafts(Object.fromEntries(body.questions.map((q) => [q.qid, body.answers?.[q.qid]?.text || ""])));
         setState("ready");
         document.title = t(body.language, "client.title", { title: body.title });
+        document.documentElement.lang = body.language || "en";
       } catch {
         if (!cancelled) setState("error");
       }
