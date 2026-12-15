@@ -1,9 +1,10 @@
 # Language review: Hindi, Marathi and Hinglish
 
-**Status:** reviewed by Jay on 15 Dec 2026. All rows approved; the corrections are applied (see the decisions table at the end of section 5).
-This file is generated from the code, so it always shows what the app uses.
+**Status:** Hindi/Marathi text was reviewed in two passes: Claude (chat) checked every row and proposed corrections; Jay read and approved all of them (15 Dec 2026). The corrections are applied (see the decisions table at the end of section 5).
 
-`{title}`, `{term}`, `{done}`, `{total}`, `{max}` are filled in by the app: keep them as they are.
+**New since that review (client-page autosave, marked NEW or CHANGED in section 1):** `intro` (changed), `checking`, `sendAll`, `sentSome`. The per-question Save / Update / Saving texts are no longer shown, so they are not listed.
+
+`{title}`, `{term}`, `{done}`, `{total}`, `{max}`, `{left}` are filled in by the app: keep them as they are.
 
 This file is generated from the code (`src/core/i18n.js`, `src/core/rules.js`, `src/core/answers.js`), so it shows exactly what the app would use.
 
@@ -12,11 +13,11 @@ This file is generated from the code (`src/core/i18n.js`, `src/core/rules.js`, `
 | Key | English | Hindi | Marathi | OK? |
 | --- | --- | --- | --- | --- |
 | title | Questions about your project: {title} | आपके प्रोजेक्ट के बारे में सवाल: {title} | तुमच्या प्रोजेक्टबद्दल प्रश्न: {title} |  |
-| intro | Please answer as clearly as you can. Each answer is checked as soon as you save it. | कृपया जितना हो सके साफ़-साफ़ जवाब दें। हर जवाब सेव करते ही जाँचा जाता है। | कृपया शक्य तितकं स्पष्ट उत्तर द्या. प्रत्येक उत्तर सेव्ह करताच तपासलं जातं. |  |
+| intro | Please answer as clearly as you can. Each answer is saved and checked automatically when you stop typing. | कृपया जितना हो सके साफ़-साफ़ जवाब दें। लिखना रोकते ही हर जवाब अपने-आप सेव होकर जाँचा जाता है। | कृपया शक्य तितकं स्पष्ट उत्तर द्या. लिहिणं थांबवताच प्रत्येक उत्तर आपोआप सेव्ह होऊन तपासलं जातं. | CHANGED |
 | placeholder | Type your answer | अपना जवाब लिखें | तुमचं उत्तर लिहा |  |
-| save | Save | सेव करें | सेव्ह करा |  |
-| update | Update answer | जवाब बदलें | उत्तर बदला |  |
-| saving | Saving… | सेव हो रहा है… | सेव्ह होत आहे… |  |
+| checking | Checking… | जाँच हो रही है… | तपासत आहोत… | NEW |
+| sendAll | Send all answers | सभी जवाब भेजें | सगळी उत्तरं पाठवा | NEW |
+| sentSome | Thank you, your answers are sent. {left} question(s) still have no answer: you can answer them any time. | धन्यवाद, आपके जवाब भेज दिए गए हैं। {left} सवालों के जवाब अभी बाकी हैं: आप उन्हें कभी भी दे सकते हैं। | धन्यवाद, तुमची उत्तरं पाठवली आहेत. {left} प्रश्नांची उत्तरं अजून बाकी आहेत: ती तुम्ही कधीही देऊ शकता. | NEW |
 | ok | Clear, thank you | साफ़ है, धन्यवाद | स्पष्ट आहे, धन्यवाद |  |
 | more | Could you be more specific? | क्या आप थोड़ा और साफ़ बता सकते हैं? | तुम्ही थोडं अजून स्पष्ट सांगू शकाल का? |  |
 | progress | {done} of {total} answered | {total} में से {done} सवालों के जवाब दिए गए | {total} पैकी {done} प्रश्नांची उत्तरं दिली |  |

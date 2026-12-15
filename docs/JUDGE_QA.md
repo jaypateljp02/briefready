@@ -24,7 +24,8 @@ The AI only *proposes*. Plain JavaScript decides (`src/core/verifier.js`).
 
 ### 4. What did the AI write, and what did Jay do?
 - Claude (Anthropic) wrote most of the code with Jay, as disclosed in the README and in every commit's co-author line.
-- Jay decided the product, the 3 promised improvements, the verifier-first rule, and every design choice. He reviewed the plan and the code, and checked every Hindi/Marathi word and sentence himself (`docs/LANGUAGE_REVIEW.md`, 8 corrections).
+- Jay chose the product and the 3 improvements, and reviewed and approved the design choices proposed by Claude. He reviewed the plan and the code.
+- Hindi/Marathi text was reviewed in two passes: Claude (chat) checked every row and proposed corrections; Jay read and approved all of them. (`docs/LANGUAGE_REVIEW.md`)
 - Everything is covered by 130 automated tests and live browser checks (`TESTING.md`).
 
 ## Other likely questions
@@ -42,7 +43,7 @@ It doesn't work, because the AI doesn't decide what is Confirmed. The request is
 `src/core/language.js`, no AI. It looks at how much of the text is in Devanagari, plus lists of common Hindi, Marathi and Hinglish words.
 
 **Can a translation change what the client said?**
-No. Questions from templates (fields, vague words, contradictions) use hand-written Hindi/Marathi that Jay reviewed. Only AI-written questions are translated by the AI, and code accepts a translation only if it's in Devanagari and every quoted client word is unchanged. Extra quote marks the AI adds are removed. Otherwise the template question is used. The freelancer sees which source each question came from before sending.
+No. Questions from templates (fields, vague words, contradictions) use fixed Hindi/Marathi text that went through the two-pass review (`docs/LANGUAGE_REVIEW.md`). Only AI-written questions are translated by the AI, and code accepts a translation only if it's in Devanagari and every quoted client word is unchanged. Extra quote marks the AI adds are removed. Otherwise the template question is used. The freelancer sees which source each question came from before sending.
 
 **What do you store, and for how long?**
 Only for a client link: the project title, the questions and the client's answers, in Upstash Redis (Mumbai). Both keys are deleted automatically after 7 days. The original request and the freelancer's notes are never stored on the server. The last review stays only in the freelancer's browser.

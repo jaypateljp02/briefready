@@ -2,6 +2,8 @@
 
 BriefReady, team VanMitra (Jay Haresh Patel, solo). Build window: 13 Dec 2026, 11:59 PM IST to 16 Dec 2026, 11:59 PM IST.
 
+**Build-window note.** Before the Round 3 window opened, 4 commits of Improvement 1 were pushed by mistake (13 Dec 2026, 5:39–5:54 PM IST: `a362668`, `02773fc`, `8dce180`, `7d6b263`). They were reverted with a public revert commit, `6d6f004` (14 Dec 2026, 1:28 PM IST), which restored the Round 2 code; no history was rewritten. The feature was then rebuilt from scratch inside the window (from `2ff50eb`, 14 Dec 2026, 2:57 PM IST).
+
 In Round 2 we promised exactly three improvements. All three are delivered and live, together with the Round 2 fixes and a self-guided demo for online judging.
 
 ## 1. Client answer link
@@ -43,10 +45,10 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 - **Language detection with no AI** (English, Hindi, Marathi, Hinglish), shown as "Detected: Hindi".
 - **Vague-word rules** for Hinglish, Hindi and Marathi (e.g. jaldi, sasta, simple sa, जल्दी, लवकर), with context rules for risky words. For example, "kuch"/"thoda" are flagged only before a count word ("kuch pages"), and "भारी" only in Marathi text.
 - **Client questions in English · हिंदी · मराठी**, with a preview before sending.
-  - Questions for brief fields, vague words and contradictions use hand-written text that Jay reviewed.
+  - Questions for brief fields, vague words and contradictions use fixed text that went through the language review below.
   - AI-written questions are translated by Gemini (`/api/translate`) and accepted only if every quoted client word is unchanged; otherwise the reviewed template is used.
 - **The client page in Hindi or Marathi.** Hindi/Marathi/Hinglish answers are understood ("15 जनवरी", "दहा दिवसात", "2 lakh"), and "जल्दी" stays Unclear.
-- **Language review:** Jay checked all 77 rows of Hindi/Marathi text and word lists (`docs/LANGUAGE_REVIEW.md`) and made 8 corrections, for example removing "साधारण" (it usually means "approximately") and "का" (a Marathi question word) from the Hindi markers.
+- **Language review (77 rows, `docs/LANGUAGE_REVIEW.md`):** Hindi/Marathi text was reviewed in two passes: Claude (chat) checked every row and proposed corrections; Jay read and approved all of them. The 8 corrections include, for example, removing "साधारण" (it usually means "approximately") and "का" (a Marathi question word) from the Hindi markers.
 
 **Changes and why:**
 - **Translation is checked by code**, to keep our core rule: the AI never changes the client's own words unchecked.

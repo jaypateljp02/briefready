@@ -28,7 +28,7 @@ Switch to **Conversation** and paste a WhatsApp export or email thread. BriefRea
 - Requests in Hindi, Marathi, Hinglish or a mix are detected automatically, and quotes in Devanagari are matched exactly.
 - Indian vague words ("jaldi", "sasta", "लवकर", "जल्दी", "simple sa"…) are flagged as Unclear.
 - The client link can be sent in **English · हिंदी · मराठी**. The client page and the questions appear in that language, and Hindi/Marathi answers ("15 जनवरी", "दहा दिवसात", "2 lakh") are checked as well.
-- Every Hindi and Marathi sentence and word list was reviewed by Jay (`docs/LANGUAGE_REVIEW.md`).
+- Hindi/Marathi text was reviewed in two passes: Claude (chat) checked every row and proposed corrections; Jay read and approved all of them. (`docs/LANGUAGE_REVIEW.md`)
 
 Details of what changed and why: `docs/ROUND3_CHANGES.md`. Testing: `TESTING.md`.
 
@@ -115,4 +115,5 @@ The API functions run on Vercel (`npx vercel dev` to run them locally). Environm
 ## AI disclosure
 
 - **In the product:** Google Gemini (`gemini-3.1-flash-lite`, with `gemini-3.5-flash-lite` as fallback) proposes review items and questions and translates AI-written questions. Its output is always checked by deterministic code before anything is shown as Confirmed or sent to a client.
-- **In development:** Claude (Anthropic), via Claude Code, wrote most of the code together with Jay: the verifier, the API functions, the tests and the React frontend. Commits carry a Claude co-author line. Jay chose the product and the 3 improvements, made the design decisions, reviewed the code and every Hindi/Marathi text, and tested the app in a browser before each release.
+- **In development:** Claude (Anthropic), via Claude Code, wrote most of the code together with Jay: the verifier, the API functions, the tests and the React frontend. Commits carry a Claude co-author line. Jay chose the product and the 3 improvements, reviewed and approved the design choices, reviewed the code, and tested the app in a browser before each release.
+- **Claude (chat)** helped with planning, the language review and the project PDF. Hindi/Marathi text was reviewed in two passes: Claude (chat) checked every row and proposed corrections; Jay read and approved all of them.
