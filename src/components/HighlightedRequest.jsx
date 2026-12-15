@@ -77,7 +77,7 @@ export default function HighlightedRequest({ request, items, vagueTerms, focused
             }}
             onClick={() => onHighlightClick(item.idx)}
             className={`inline rounded-sm px-0 text-left font-normal ${classes.join(" ")}`}
-            aria-label={`${item.label}: ${item.text}`}
+            aria-label={`${seg.text} (${item.label}: ${item.text})`}
           >
             {seg.text}
           </button>
