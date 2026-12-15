@@ -70,14 +70,15 @@ function escapeRegex(s) {
 
 // Finds vague words in the request. Longer phrases win over shorter overlapping ones.
 // language: "en" | "hi" | "mr" | "hinglish"; detected from the text if not given.
-// Some words only count in one language (e.g. "भारी" = "great" in Marathi, "heavy" in Hindi).
+// Some words only count in some languages (e.g. "भारी" = "great" in Marathi, "heavy" in
+// Hindi; "mast" is also an English word), listed in the term's "languages".
 export function findVagueTerms(request, language) {
   const hits = [];
   let lang = language;
-  for (const { term, question, onlyLanguage } of VAGUE_TERMS) {
-    if (onlyLanguage) {
+  for (const { term, question, languages } of VAGUE_TERMS) {
+    if (languages) {
       lang ??= detectLanguage(request);
-      if (lang !== onlyLanguage) continue;
+      if (!languages.includes(lang)) continue;
     }
     // Whole words only; \p{M} so a vowel sign right after a match still counts as "inside a word".
     const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(term)}(?![\\p{L}\\p{M}\\p{N}])`, "giu");

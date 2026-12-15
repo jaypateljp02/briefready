@@ -77,6 +77,12 @@ export const VAGUE_TERMS = [
 // Grouped by meaning. Each word becomes a vague term for its field, with an English
 // question for the freelancer (the client's-language versions are in i18n.js).
 // Some letters can be typed two ways (ढ़ / ढ, फ़ / फ), so both spellings are listed.
+
+// Every word followed by every count word: before(["kuch"], ["pages"]) -> ["kuch pages"].
+function before(words, counts) {
+  return words.flatMap((w) => counts.map((c) => `${w} ${c}`));
+}
+
 export const INDIAN_VAGUE_GROUPS = [
   {
     meaning: "quickly / soon", field: "deadline",
@@ -102,16 +108,18 @@ export const INDIAN_VAGUE_GROUPS = [
     // "अच्छा" alone usually means "OK", so only "अच्छा सा" is flagged.
     hinglish: ["accha sa", "badhiya", "mast", "sundar"],
     hindi: ["अच्छा सा", "बढ़िया", "बढिया", "सुंदर"],
-    marathi: ["छान", "सुंदर"],
-    // "भारी" means "great" in Marathi but "heavy" in Hindi: flagged only when the text is Marathi.
-    marathiOnly: ["भारी"],
+    marathi: ["छान", "भारी", "सुंदर"],
+    // Words that only count in some languages (checked by findVagueTerms):
+    // "mast" is also an English word; "भारी" means "great" in Marathi but "heavy" in Hindi.
+    onlyIn: { mast: ["hinglish", "hi", "mr"], "भारी": ["mr"] },
   },
   {
-    // "kuch / कुछ / काही" alone is too common, so it is flagged only before a count word.
+    // "kuch / thoda" (and कुछ, थोड़ा, काही, थोडं) alone are too common
+    // ("thoda wait karo"), so they are flagged only before a count word.
     meaning: "some / a few", field: "other",
-    hinglish: ["thoda", "thode", ...["pages", "page", "screens", "features", "photos"].map((w) => `kuch ${w}`)],
-    hindi: ["थोड़ा", "थोडा", "थोड़े", "थोडे", ...["पेज", "पेजेस", "स्क्रीन", "फ़ीचर", "फीचर", "फ़ोटो", "फोटो"].map((w) => `कुछ ${w}`)],
-    marathi: ["थोडं", "थोडे", ...["पेज", "पेजेस", "स्क्रीन", "फीचर्स", "फोटो"].map((w) => `काही ${w}`)],
+    hinglish: before(["kuch", "thoda", "thode"], ["pages", "page", "screens", "features", "photos"]),
+    hindi: before(["कुछ", "थोड़ा", "थोडा", "थोड़े", "थोडे"], ["पेज", "पेजेस", "स्क्रीन", "फ़ीचर", "फीचर", "फ़ोटो", "फोटो"]),
+    marathi: before(["काही", "थोडं", "थोडे"], ["पेज", "पेजेस", "स्क्रीन", "फीचर्स", "फोटो"]),
   },
   {
     // Roman "aadi" removed after review: it is also a first name. आदि stays.
@@ -137,12 +145,11 @@ const INDIAN_QUESTION = {
 };
 
 for (const g of INDIAN_VAGUE_GROUPS) {
-  const marathiOnly = g.marathiOnly || [];
-  for (const term of new Set([...g.hinglish, ...g.hindi, ...g.marathi, ...marathiOnly])) {
+  for (const term of new Set([...g.hinglish, ...g.hindi, ...g.marathi])) {
     if (TERM_FIELD[term]) continue;
     TERM_FIELD[term] = g.field;
     const entry = { term, question: INDIAN_QUESTION[g.field](term) };
-    if (marathiOnly.includes(term)) entry.onlyLanguage = "mr"; // checked by findVagueTerms
+    if (g.onlyIn?.[term]) entry.languages = g.onlyIn[term]; // checked by findVagueTerms
     VAGUE_TERMS.push(entry);
   }
 }

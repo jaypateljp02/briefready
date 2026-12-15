@@ -80,7 +80,16 @@ test("review decisions: abhi, अच्छा, kuch, aadi, jaise, भारी",
   assert.notEqual(verifyAnswer("design", "भारी", "hi").code, "vague");
 });
 
+test("review decisions: mast only outside English, thoda only before a count word", () => {
+  assert.deepEqual(terms("Bhai design ekdum mast chahiye, jaldi"), [["mast", "design"], ["jaldi", "deadline"]]);
+  assert.equal(verifyAnswer("design", "mast", "hinglish").code, "vague");
+  assert.deepEqual(terms("thoda wait karo bhai, photos bhejta hu"), [], "thoda alone is not flagged");
+  assert.deepEqual(terms("thode pages aur chahiye"), [["thode pages", "other"]]);
+  assert.deepEqual(terms("थोड़ा रुकिए, थोड़े पेज और चाहिए"), [["थोड़े पेज", "other"]]);
+  assert.deepEqual(terms("थोडं थांबा, थोडे फोटो पाठवते आहे"), [["थोडे फोटो", "other"]]);
+});
+
 test("English requests are not affected by the new words", () => {
   assert.deepEqual(terms("Need a modern website quickly"), [["modern", "design"], ["quickly", "deadline"]]);
-  assert.deepEqual(terms("The mast of the ship"), [["mast", "design"]], "known limit: 'mast' is also an English word");
+  assert.deepEqual(terms("The ship's mast should be in the logo"), [], "'mast' in English text is not flagged");
 });

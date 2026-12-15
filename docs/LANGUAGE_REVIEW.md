@@ -82,8 +82,8 @@ Each word is flagged as Unclear in a request or a client answer, for the field s
 | quickly / soon | deadline | jaldi, jldi, jaldi se, turant | जल्दी, जल्द, तुरंत | लवकर, लगेच, ताबडतोब |  |
 | cheap / low budget | budget | sasta, kam budget, budget kam, kam paise | सस्ता, कम बजट | स्वस्त, कमी बजेट |  |
 | simple / basic | design | simple sa, basic sa, normal sa | सिंपल, साधारण | साधं, सोपं |  |
-| good-looking / nice | design | accha sa, badhiya, mast, sundar | अच्छा सा, बढ़िया, बढिया, सुंदर | छान, सुंदर, भारी (only in Marathi text) |  |
-| some / a few | other | thoda, thode, kuch pages, kuch page, kuch screens, kuch features, kuch photos | थोड़ा, थोडा, थोड़े, थोडे, कुछ पेज, कुछ पेजेस, कुछ स्क्रीन, कुछ फ़ीचर, कुछ फीचर, कुछ फ़ोटो, कुछ फोटो | थोडं, थोडे, काही पेज, काही पेजेस, काही स्क्रीन, काही फीचर्स, काही फोटो |  |
+| good-looking / nice | design | accha sa, badhiya, mast (only in Hinglish/Hindi/Marathi text), sundar | अच्छा सा, बढ़िया, बढिया, सुंदर | छान, भारी (only in Marathi text), सुंदर |  |
+| some / a few | other | kuch pages, kuch page, kuch screens, kuch features, kuch photos, thoda pages, thoda page, thoda screens, thoda features, thoda photos, thode pages, thode page, thode screens, thode features, thode photos | कुछ पेज, कुछ पेजेस, कुछ स्क्रीन, कुछ फ़ीचर, कुछ फीचर, कुछ फ़ोटो, कुछ फोटो, थोड़ा पेज, थोड़ा पेजेस, थोड़ा स्क्रीन, थोड़ा फ़ीचर, थोड़ा फीचर, थोड़ा फ़ोटो, थोड़ा फोटो, थोडा पेज, थोडा पेजेस, थोडा स्क्रीन, थोडा फ़ीचर, थोडा फीचर, थोडा फ़ोटो, थोडा फोटो, थोड़े पेज, थोड़े पेजेस, थोड़े स्क्रीन, थोड़े फ़ीचर, थोड़े फीचर, थोड़े फ़ोटो, थोड़े फोटो, थोडे पेज, थोडे पेजेस, थोडे स्क्रीन, थोडे फ़ीचर, थोडे फीचर, थोडे फ़ोटो, थोडे फोटो | काही पेज, काही पेजेस, काही स्क्रीन, काही फीचर्स, काही फोटो, थोडं पेज, थोडं पेजेस, थोडं स्क्रीन, थोडं फीचर्स, थोडं फोटो, थोडे पेज, थोडे पेजेस, थोडे स्क्रीन, थोडे फीचर्स, थोडे फोटो |  |
 | etc. | other | vagaira | वगैरह, आदि | वगैरे, इत्यादी |  |
 | like (a reference) | design | jaisa, jaise | जैसा, जैसे | सारखं, सारखे |  |
 
@@ -94,17 +94,12 @@ Each word is flagged as Unclear in a request or a client answer, for the field s
 | abhi | Removed | Too common ("abhi tak", "abhi bata raha hu") |
 | अच्छा | Only "अच्छा सा" is flagged | Alone it usually means "OK" |
 | kuch / कुछ / काही | Only before a count word: pages, page, screens, features, photos ("kuch pages", "कुछ पेज", "काही पेज") | Alone it causes false alarms |
+| thoda / थोड़ा / थोडं (and thode, थोड़े, थोडे) | Same rule as kuch: only before a count word ("thode pages", "थोड़े पेज") | Alone it is common ("thoda wait karo") |
+| mast | Flagged only when the text is Hinglish, Hindi or Marathi | Also an English word |
+| मे (May, Marathi month) | Kept as is | Hindi "में" (in) is different and is not matched (tested) |
 | aadi | Roman "aadi" removed, आदि kept | "Aadi" is also a name |
 | jaise / jaisa | Kept | Usually "like X", a real reference to clarify |
 | भारी | Flagged only when the text (or the client link) is Marathi | In Hindi it means "heavy" |
-
-Still open (please decide):
-
-| Word | Why it is risky | Keep? |
-| --- | --- | --- |
-| mast | Also an English word (ship's mast); rare in project requests. |  |
-| thoda / थोड़ा / थोडं (alone) | Common in normal sentences ("thoda wait karo"). Same problem as kuch? |  |
-| मे (May, Marathi month) | Hindi "में" (in) is different and is not matched (tested). |  |
 
 ## 6. Words the answer checker understands
 
