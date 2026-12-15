@@ -1,5 +1,5 @@
 // Run with: node --test
-// Hindi, Marathi and Hinglish rules (DRAFT words, waiting for Jay's review).
+// Hindi, Marathi and Hinglish rules (words reviewed by Jay, 15 Dec 2026).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findVagueTerms, buildReview } from "../src/core/verifier.js";
@@ -92,4 +92,23 @@ test("review decisions: mast only outside English, thoda only before a count wor
 test("English requests are not affected by the new words", () => {
   assert.deepEqual(terms("Need a modern website quickly"), [["modern", "design"], ["quickly", "deadline"]]);
   assert.deepEqual(terms("The ship's mast should be in the logo"), [], "'mast' in English text is not flagged");
+});
+
+test("review corrections: साधारण, number words, दिवसात, lakh", () => {
+  assert.ok(!terms("बजट साधारण 15 हजार है").some(([w]) => w === "साधारण"), "साधारण means approximately");
+  assert.ok(!terms(templateQuestion("mr", "budget")).some(([w]) => w === "साधारण"), "our own budget question is not flagged");
+  assert.equal(verifyAnswer("deadline", "das din mein", "hinglish").status, "Confirmed");
+  assert.equal(verifyAnswer("deadline", "दस दिन में", "hi").status, "Confirmed");
+  assert.equal(verifyAnswer("deadline", "दहा दिवसात", "mr").status, "Confirmed");
+  assert.equal(verifyAnswer("deadline", "10 दिवसात", "mr").status, "Confirmed");
+  assert.equal(verifyAnswer("budget", "2 lakh tak", "hinglish").status, "Confirmed");
+  assert.equal(verifyAnswer("deadline", "dasha", "hinglish").status, "Unclear", "das only as a whole word");
+});
+
+test("review corrections: reviewed wording is in place", () => {
+  assert.match(t("hi", "client.privacy"), /मिटा दिए जाएँगे।$/);
+  assert.match(t("mr", "client.privacy"), /हटवली जातील\.$/);
+  assert.match(t("hi", "reason.need_pages"), /होम, मेनू, संपर्क।$/);
+  assert.match(FIELD_QUESTIONS.features.mr, /वेबसाइट किंवा ॲपवर/);
+  assert.match(FIELD_QUESTIONS.features.hi, /वेबसाइट या ऐप पर/);
 });

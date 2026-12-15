@@ -40,24 +40,24 @@ const AMOUNT_PATTERNS = [
 const PAGE_COUNT = new RegExp(`\\b(?:\\d+|${NUMBER_WORDS})[\\s-]*(?:pages?|screens?|pager)\\b`, "i");
 const PAGE_NAMES = /\b(?:home|homepage|about|menu|contact|gallery|services?|blog|shop|store|faq|pricing|portfolio|team|login|sign ?up|dashboard|checkout|cart|products?|booking|landing|careers?|testimonials?|reviews?|news|events?)\b/i;
 
-// ---------- Hindi / Marathi / Hinglish answers (DRAFT, to be checked by Jay) ----------
+// ---------- Hindi / Marathi / Hinglish answers (reviewed by Jay, 15 Dec 2026) ----------
 export const INDIAN_ANSWER_WORDS = {
   months: {
     hindi: ["जनवरी", "फ़रवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "सितम्बर", "अक्टूबर", "नवंबर", "नवम्बर", "दिसंबर", "दिसम्बर"],
     marathi: ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
   },
   numberWords: {
-    hinglish: ["ek", "do", "teen", "char", "paanch", "panch"],
-    hindi: ["एक", "दो", "तीन", "चार", "पाँच", "पांच"],
-    marathi: ["एक", "दोन", "तीन", "चार", "पाच"],
+    hinglish: ["ek", "do", "teen", "char", "paanch", "panch", "das"],
+    hindi: ["एक", "दो", "तीन", "चार", "पाँच", "पांच", "दस"],
+    marathi: ["एक", "दोन", "तीन", "चार", "पाच", "दहा"],
   },
   timeUnits: {
     hinglish: ["din", "hafte", "hafta", "mahine", "mahina"],
     hindi: ["दिन", "हफ़्ते", "हफ्ते", "हफ़्ता", "हफ्ता", "सप्ताह", "महीने", "महीना"],
-    marathi: ["दिवस", "दिवसांत", "आठवडे", "आठवड्यात", "आठवडा", "महिने", "महिन्यात", "महिना"],
+    marathi: ["दिवस", "दिवसांत", "दिवसात", "आठवडे", "आठवड्यात", "आठवडा", "महिने", "महिन्यात", "महिना"],
   },
   amountWords: {
-    hinglish: ["hazaar", "hazar", "rupaye", "rupay"],
+    hinglish: ["hazaar", "hazar", "lakh", "rupaye", "rupay"],
     hindi: ["हज़ार", "हजार", "लाख", "रुपये", "रुपए"],
     marathi: ["हजार", "लाख", "रुपये"],
   },

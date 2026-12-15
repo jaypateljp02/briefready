@@ -43,3 +43,9 @@ test("prompts tell the AI to keep quotes in the original script", () => {
     assert.match(p, /original script/);
   }
 });
+
+test("Marathi questions with का are not mistaken for Hindi", () => {
+  assert.equal(detectLanguage("तुम्ही वेबसाइट लवकर बनवू शकाल का? आम्हाला मेनू पाहिजे."), "mr");
+  assert.equal(detectLanguage("मला वेबसाइट बनवून देऊ शकाल का?"), "mr", "was a 1-1 tie (मला vs का) -> Hindi before");
+  assert.equal(detectLanguage("मुझे बेकरी का वेबसाइट चाहिए, और मेनू पेज भी।"), "hi", "Hindi still detected without का");
+});

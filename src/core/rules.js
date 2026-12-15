@@ -73,7 +73,7 @@ export const VAGUE_TERMS = [
   { term: "similar to", question: "Which parts of the reference should match: layout, features or style?" },
 ];
 
-// ---------- Hindi, Marathi and Hinglish vague words (DRAFT, to be checked by Jay) ----------
+// ---------- Hindi, Marathi and Hinglish vague words (reviewed by Jay, 15 Dec 2026) ----------
 // Grouped by meaning. Each word becomes a vague term for its field, with an English
 // question for the freelancer (the client's-language versions are in i18n.js).
 // Some letters can be typed two ways (ढ़ / ढ, फ़ / फ), so both spellings are listed.
@@ -100,7 +100,7 @@ export const INDIAN_VAGUE_GROUPS = [
   {
     meaning: "simple / basic", field: "design",
     hinglish: ["simple sa", "basic sa", "normal sa"],
-    hindi: ["सिंपल", "साधारण"],
+    hindi: ["सिंपल"], // not "साधारण": it usually means "approximately"
     marathi: ["साधं", "सोपं"],
   },
   {

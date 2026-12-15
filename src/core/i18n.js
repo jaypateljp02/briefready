@@ -1,5 +1,5 @@
 // All text shown on the client answer page, plus the reasons verifyAnswer gives.
-// English, plus DRAFT Hindi ("hi") and Marathi ("mr") waiting for Jay's review.
+// English, Hindi ("hi") and Marathi ("mr"). Hindi/Marathi reviewed by Jay (docs/LANGUAGE_REVIEW.md).
 // t(lang, key, vars) falls back to English when a language or key is missing.
 
 export const LANGUAGES = ["en", "hi", "mr"];
@@ -36,7 +36,7 @@ const STRINGS = {
     "reason.too_short": "Please add a little more detail.",
   },
 
-  // DRAFT Hindi and Marathi: Jay checks every line in docs/LANGUAGE_REVIEW.md before release.
+  // Hindi and Marathi: every line is listed in docs/LANGUAGE_REVIEW.md (reviewed).
   hi: {
     "client.title": "आपके प्रोजेक्ट के बारे में सवाल: {title}",
     "client.intro": "कृपया जितना हो सके साफ़-साफ़ जवाब दें। हर जवाब सेव करते ही जाँचा जाता है।",
@@ -48,7 +48,7 @@ const STRINGS = {
     "client.more": "क्या आप थोड़ा और साफ़ बता सकते हैं?",
     "client.progress": "{total} में से {done} सवालों के जवाब दिए गए",
     "client.allDone": "सब हो गया, धन्यवाद! आप यह पेज बंद कर सकते हैं। आप अब भी कोई जवाब बदल सकते हैं।",
-    "client.privacy": "आपके जवाब सिर्फ़ उसी व्यक्ति को दिखेंगे जिसने यह लिंक भेजा है, और 7 दिन बाद अपने-आप मिटा दिए जाते हैं।",
+    "client.privacy": "आपके जवाब सिर्फ़ उसी व्यक्ति को दिखेंगे जिसने यह लिंक भेजा है, और 7 दिन बाद अपने-आप मिटा दिए जाएँगे।",
     "client.loading": "सवाल लोड हो रहे हैं…",
     "client.expired.title": "इस लिंक की समय-सीमा खत्म हो गई है",
     "client.expired.body": "लिंक 7 दिन तक काम करते हैं। कृपया भेजने वाले से नया लिंक माँगें।",
@@ -64,7 +64,7 @@ const STRINGS = {
     "reason.vague": "\"{term}\" का मतलब हर किसी के लिए अलग हो सकता है।",
     "reason.need_date": "कृपया पक्की तारीख बताएँ, जैसे 20 जनवरी।",
     "reason.need_amount": "कृपया रकम बताएँ, जैसे ₹15,000 या ₹10k–₹20k।",
-    "reason.need_pages": "कृपया पेजों के नाम या उनकी संख्या बताएँ, जैसे Home, Menu, Contact।",
+    "reason.need_pages": "कृपया पेजों के नाम या उनकी संख्या बताएँ, जैसे होम, मेनू, संपर्क।",
     "reason.too_short": "कृपया थोड़ा और विस्तार से बताएँ।",
   },
   mr: {
@@ -78,7 +78,7 @@ const STRINGS = {
     "client.more": "तुम्ही थोडं अजून स्पष्ट सांगू शकाल का?",
     "client.progress": "{total} पैकी {done} प्रश्नांची उत्तरं दिली",
     "client.allDone": "सगळं झालं, धन्यवाद! तुम्ही हे पेज बंद करू शकता. तुम्ही अजूनही उत्तर बदलू शकता.",
-    "client.privacy": "तुमची उत्तरं फक्त ही लिंक पाठवणाऱ्या व्यक्तीलाच दिसतील आणि 7 दिवसांनंतर आपोआप हटवली जातात.",
+    "client.privacy": "तुमची उत्तरं फक्त ही लिंक पाठवणाऱ्या व्यक्तीलाच दिसतील आणि 7 दिवसांनंतर आपोआप हटवली जातील.",
     "client.loading": "प्रश्न लोड होत आहेत…",
     "client.expired.title": "या लिंकची मुदत संपली आहे",
     "client.expired.body": "लिंक 7 दिवस चालते. कृपया पाठवणाऱ्याकडून नवीन लिंक मागा.",
@@ -94,12 +94,12 @@ const STRINGS = {
     "reason.vague": "\"{term}\" याचा अर्थ प्रत्येकासाठी वेगळा असू शकतो.",
     "reason.need_date": "कृपया नक्की तारीख सांगा, उदा. 20 जानेवारी.",
     "reason.need_amount": "कृपया रक्कम सांगा, उदा. ₹15,000 किंवा ₹10k–₹20k.",
-    "reason.need_pages": "कृपया पेजची नावं किंवा संख्या सांगा, उदा. Home, Menu, Contact.",
+    "reason.need_pages": "कृपया पेजची नावं किंवा संख्या सांगा, उदा. होम, मेनू, संपर्क.",
     "reason.too_short": "कृपया थोडं अजून सविस्तर सांगा.",
   },
 };
 
-// Template question for each brief field, in each language (DRAFT hi/mr).
+// Template question for each brief field, in each language (hi/mr reviewed).
 export const FIELD_QUESTIONS = {
   deliverable: {
     en: "What exactly should be delivered (website, app, design, other)?",
@@ -113,8 +113,8 @@ export const FIELD_QUESTIONS = {
   },
   features: {
     en: "What should users be able to do (e.g. contact form, booking, payments, login)?",
-    hi: "वेबसाइट पर लोग क्या-क्या कर सकें (जैसे कॉन्टैक्ट फ़ॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
-    mr: "वेबसाइटवर लोकांना काय काय करता यायला हवं (उदा. संपर्क फॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
+    hi: "लोग आपकी वेबसाइट या ऐप पर क्या-क्या कर सकें (जैसे कॉन्टैक्ट फ़ॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
+    mr: "लोकांना तुमच्या वेबसाइट किंवा ॲपवर काय काय करता यायला हवं (उदा. संपर्क फॉर्म, बुकिंग, पेमेंट, लॉगिन)?",
   },
   design: {
     en: "Can you share 1-2 websites or apps whose look you like?",
