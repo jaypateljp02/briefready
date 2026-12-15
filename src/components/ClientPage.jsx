@@ -10,7 +10,7 @@ const TIMEOUT_MS = 15000;
 // Answers save themselves: AUTOSAVE_MS after the client stops typing, or when they leave
 // the box. Never on every keystroke, and never twice for the same text, so a client
 // answering all questions stays far below the rate limit (30 saves a minute).
-export const AUTOSAVE_MS = 10000;
+export const AUTOSAVE_MS = 3000;
 
 // fetch() with a time limit, so a stalled network never leaves the page waiting forever.
 async function fetchWithTimeout(url, options = {}) {

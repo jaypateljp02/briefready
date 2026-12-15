@@ -167,13 +167,13 @@ Around the same time, other requests from the test machine failed with connectio
 **Jay's test on his own phone (15 Dec 2026):** answering as the client, *"having to tap Save after every answer is annoying."*
 
 **Changed after real-user phone testing:**
-- **Autosave.** Each answer saves 10 seconds after the client stops typing, and when they leave the box, but only if the text changed and isn't empty. The client sees "Checking…", then the same green or amber result as before.
+- **Autosave.** Each answer saves 3 seconds after the client stops typing, and when they leave the box, but only if the text changed and isn't empty. The client sees "Checking…", then the same green or amber result as before.
 - **One "Send all answers" button** at the bottom (सभी जवाब भेजें / सगळी उत्तरं पाठवा) instead of a Save button under every question. It saves anything not saved yet, waits for saves already running, then shows "All done" or how many questions are still open.
 - **Switching apps or closing the page** sends a waiting answer at once (fetch `keepalive`), so it isn't lost.
 - **Rate limit.** Answers are never sent per keystroke, and never twice for the same text. Answering 4 questions took 5 saves, far below the limit of 30 a minute.
 
 **Tested at 360 px, locally and on the live site: 18 checks, all passed.**
-- Nothing is sent while typing or within 8 s of the last key; one save about 10 s after typing stopped ("ASAP" → amber).
+- Nothing is sent while typing or within 2 s of the last key; one save about 3 s after typing stopped ("ASAP" → amber).
 - Leaving the box saves at once ("20 January" → green). Leaving it again without a change sends nothing, and an empty answer is never sent.
 - "Send all answers" saved the 2 unsaved answers once each and said 1 question was still open; the waiting timers did not send them again.
 - Page hidden → the waiting answer was sent at once. All answered → "All done".

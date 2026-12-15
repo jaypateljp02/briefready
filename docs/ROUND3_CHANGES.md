@@ -10,7 +10,7 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 
 **Delivered:**
 - **Send to client** on the Questions tab gives a QR code, Copy link, Share on WhatsApp and **Open client view** (for judges on one laptop).
-- Mobile-first client page with no login. Answers **save themselves** 10 s after the client stops typing or when they leave the box, with one "Send all answers" button at the end (changed after Jay's real-phone test; see `TESTING.md`, section 8). Every answer is checked on the server by `verifyAnswer` (no AI): "ASAP" stays Unclear with a reason, "20 January" is Confirmed.
+- Mobile-first client page with no login. Answers **save themselves** 3 s after the client stops typing or when they leave the box, with one "Send all answers" button at the end (changed after Jay's real-phone test; see `TESTING.md`, section 8). Every answer is checked on the server by `verifyAnswer` (no AI): "ASAP" stays Unclear with a reason, "20 January" is Confirmed.
 - The freelancer's Brief updates within about 4 seconds, with a green flash, "Answered by client" and the time. Live checks measured 1.4–4.4 s.
 - Stop accepting answers, send a new link, and the page reloads without losing the link.
 - **Security:** unguessable 16-character ids; a secret owner token, stored only as a SHA-256 hash and compared in constant time; rate limits; answers limited to 500 characters.
