@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { questionsInLanguage } from "./core/questionLang.js";
 
-const TRANSLATE_TIMEOUT_MS = 20000;
+// Longer than the server's 20 s Gemini budget, so a slow but successful answer is not cut off.
+const TRANSLATE_TIMEOUT_MS = 25000;
 
 export async function translateViaApi(texts, lang) {
   const ctrl = new AbortController();
