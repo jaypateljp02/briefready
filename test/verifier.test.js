@@ -126,3 +126,13 @@ test("markdown export contains every section", () => {
   }
   assert.ok(md.includes("To be confirmed"));
 });
+
+test("\"fast\" usually means site speed, so it does not make the deadline Unclear", () => {
+  const r = buildReview("I want something fast-loading and easy to update.", null);
+  const fast = findVagueTerms("I want something fast-loading").find((t) => t.term === "fast");
+  assert.equal(fast.field, "other");
+  assert.equal(r.fields.find((f) => f.id === "deadline").status, "Missing");
+  assert.ok(r.questions.some((q) => /fast/.test(q.question) && /loads/.test(q.question)), "the question asks which one");
+  // A real deadline word still makes the deadline Unclear.
+  assert.equal(buildReview("Need it quickly", null).fields.find((f) => f.id === "deadline").status, "Unclear");
+});

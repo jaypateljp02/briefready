@@ -24,7 +24,8 @@ export const FIELD_PRIORITY = ["deadline", "budget", "deliverable", "pages", "fe
 // Which brief field a vague word belongs to.
 export const TERM_FIELD = {
   asap: "deadline", "as soon as possible": "deadline", quickly: "deadline", quick: "deadline",
-  fast: "deadline", soon: "deadline", urgent: "deadline",
+  fast: "other", // usually site speed ("fast-loading"), seen in real job posts; the question asks which
+  soon: "deadline", urgent: "deadline",
   modern: "design", simple: "design", basic: "features", clean: "design", minimal: "design",
   sleek: "design", nice: "design", beautiful: "design", attractive: "design", premium: "design",
   professional: "design", "user-friendly": "features", "user friendly": "features", "easy to use": "features",
