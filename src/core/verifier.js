@@ -333,7 +333,7 @@ export function toMarkdown(review) {
     lines.push("");
   }
   lines.push("## Brief", "");
-  for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}${f.fromClient ? " (client answer)" : ""}`);
+  for (const f of review.fields) lines.push(`- **${f.label}:** ${f.value}${f.edited ? " (edited by you)" : f.fromClient ? " (client answer)" : ""}`);
   lines.push("", "## Review", "");
   for (const label of LABELS) {
     const group = review.items.filter((i) => i.label === label);

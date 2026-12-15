@@ -15,7 +15,7 @@ import { LANGUAGE_NAMES } from "../core/language.js";
 
 const TABS = ["Review", "Brief", "Checklist", "Questions"];
 
-export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, link, setLink, onNewRequest }) {
+export default function ReviewPanel({ review, fields, setFields, checklist, setChecklist, questions, setQuestions, link, setLink, onNewRequest, onEditRequest }) {
   const [activeTab, setActiveTab] = useState("Review");
   const [focused, setFocused] = useState(null);
   const clientLink = useClientLink(link, setLink);
@@ -81,13 +81,22 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
             </button>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onNewRequest}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          New request
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onEditRequest}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Edit request
+          </button>
+          <button
+            type="button"
+            onClick={onNewRequest}
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            New request
+          </button>
+        </div>
       </div>
 
       {warning && (

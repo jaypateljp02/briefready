@@ -22,7 +22,8 @@ export default function CopyBar({ review, fields, checklist, questions, clientAn
   };
 
   return (
-    <div className="sticky bottom-0 mt-6 flex items-center gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur">
+    // On phones the bar sits at the end of the page instead of floating over the fields and buttons.
+    <div className="mt-6 flex items-center gap-3 border-t border-slate-200 bg-white/95 p-3 sm:sticky sm:bottom-0 sm:backdrop-blur">
       <button
         type="button"
         onClick={copy}

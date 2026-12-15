@@ -90,7 +90,7 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         {loading ? "Reviewing…" : mode === "thread" ? "Review conversation" : "Review request"}
       </button>
       <p aria-live="polite" className="mt-2 text-sm text-slate-500">
-        {loading ? "Reviewing…" : ""}
+        {loading ? "Reviewing… usually takes 2–5 seconds." : "Usually takes 2–5 seconds."}
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 // Run with: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyClientAnswers, answerProgress, shareTitle, timeAgo, PLACEHOLDER } from "../src/core/clientAnswers.js";
+import { applyClientAnswers, answerProgress, shareTitle, timeAgo, PLACEHOLDER, fieldStatusLabel } from "../src/core/clientAnswers.js";
 import { toMarkdown } from "../src/core/verifier.js";
 
 const FIELDS = [
@@ -84,4 +84,31 @@ test("markdown marks values that came from the client", () => {
   assert.doesNotMatch(md, /## Client answers/);
   const withAnswers = toMarkdown({ request: "x", fields, items: [], checklist: [], questions: [], clientAnswers: [{ question: "What budget?", text: "cheap", status: "Unclear" }] });
   assert.match(withAnswers, /## Client answers\n\n- What budget\?\n {2}- cheap \(Unclear\)/);
+});
+
+test("a field the freelancer typed into becomes Confirmed (edited by you)", () => {
+  const fields = [
+    { id: "budget", label: "Budget", status: "Unclear", value: "To be confirmed", manual: true },
+    { id: "deadline", label: "Deadline", status: "Missing", value: "20 Jan", manual: true },
+    { id: "pages", label: "Pages", status: "Unclear", value: "  ", manual: true },
+    { id: "design", label: "Design", status: "Confirmed", value: "Modern" },
+  ];
+  const out = applyClientAnswers(fields, [], {});
+  const by = Object.fromEntries(out.map((f) => [f.id, f]));
+  assert.equal(by.deadline.status, "Confirmed");
+  assert.equal(fieldStatusLabel(by.deadline), "Confirmed (edited by you)");
+  assert.equal(by.budget.status, "Missing", "typing the placeholder back is not a value");
+  assert.equal(by.pages.status, "Missing", "a cleared field is Missing again");
+  assert.equal(fieldStatusLabel(by.design), "Confirmed");
+  assert.match(toMarkdown({ request: "x", items: [], fields: out, checklist: [], questions: [] }), /\*\*Deadline:\*\* 20 Jan \(edited by you\)/);
+});
+
+test("a client answer is labelled, and the freelancer's own edit still wins", () => {
+  const qs = [{ qid: "q1", field: "deadline", question: "When?" }];
+  const ans = { q1: { text: "20 January", status: "Confirmed", answeredAt: 1 } };
+  const [fromClient] = applyClientAnswers([{ id: "deadline", label: "Deadline", status: "Missing", value: "To be confirmed" }], qs, ans);
+  assert.equal(fieldStatusLabel(fromClient), "Confirmed (client answer)");
+  const [mine] = applyClientAnswers([{ id: "deadline", label: "Deadline", status: "Missing", value: "25 Jan", manual: true }], qs, ans);
+  assert.equal(mine.value, "25 Jan");
+  assert.equal(fieldStatusLabel(mine), "Confirmed (edited by you)");
 });

@@ -9,11 +9,27 @@
 // - An Unclear answer never changes the value: the field stays "To be confirmed"
 //   and shows the client's words and the reason, so the freelancer can follow up.
 // - If the request already confirmed the field, a confirmed client answer is added after it.
-// - If the freelancer typed into a field themselves (manual), their text wins.
+// - If the freelancer typed into a field themselves (manual), their text wins and the
+//   field becomes "Confirmed (edited by you)": the freelancer is the one who decides.
+//   Clearing it makes it Missing again.
 
 import { BRIEF_FIELDS } from "./rules.js";
 
 export const PLACEHOLDER = "To be confirmed";
+
+export function editedStatus(f) {
+  if (!f.manual) return f;
+  const v = String(f.value || "").trim();
+  return v && v !== PLACEHOLDER ? { ...f, status: "Confirmed", edited: true } : { ...f, status: "Missing", edited: false };
+}
+
+// The label shown next to a brief field (and in the copied Markdown).
+export function fieldStatusLabel(f) {
+  if (f.status !== "Confirmed") return f.status;
+  if (f.edited) return "Confirmed (edited by you)";
+  if (f.fromClient) return "Confirmed (client answer)";
+  return "Confirmed";
+}
 
 export function applyClientAnswers(fields, questions, answers) {
   const list = Array.isArray(questions) ? questions : [];
@@ -29,7 +45,7 @@ export function applyClientAnswers(fields, questions, answers) {
   const order = BRIEF_FIELDS.map((d) => d.id);
   out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
-  return out.map((f) => {
+  return out.map(editedStatus).map((f) => {
     const mine = list.filter((q) => q.field === f.id && got[q.qid]).map((q) => ({ qid: q.qid, ...got[q.qid] }));
     if (!mine.length) return f;
     const confirmed = mine.filter((a) => a.status === "Confirmed");

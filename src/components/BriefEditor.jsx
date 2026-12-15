@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { timeAgo, PLACEHOLDER } from "../core/clientAnswers.js";
+import { timeAgo, PLACEHOLDER, fieldStatusLabel } from "../core/clientAnswers.js";
+
+const STATUS_STYLE = { Confirmed: "bg-green-100 text-green-800", Unclear: "bg-amber-100 text-amber-800", Missing: "bg-slate-100 text-slate-600" };
 
 const FLASH_MS = 15000;
 
@@ -25,7 +27,10 @@ export default function BriefEditor({ fields, onChange }) {
         return (
           <div key={`${field.id}-${field.confirmedAt || 0}`} className={`rounded-md ${fresh ? "flash-green" : ""}`}>
             <label className="block">
-              <span className="mb-1 block text-sm font-medium text-slate-700">{field.label}</span>
+              <span className="mb-1 flex flex-wrap items-center gap-2 text-sm font-medium text-slate-700">
+                {field.label}
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[field.status] || STATUS_STYLE.Missing}`}>{fieldStatusLabel(field)}</span>
+              </span>
               <input
                 type="text"
                 value={field.value}
