@@ -180,8 +180,8 @@ export const VAGUE_QUESTIONS = {
 // Question about a contradiction found in a conversation. {before} / {after} = the client's own words.
 export const CONTRADICTION_QUESTION = {
   en: "Earlier you wrote \"{before}\", but later \"{after}\". Which one is right?",
-  hi: "पहले आपने लिखा था \"{before}\", लेकिन बाद में \"{after}\"। इनमें से कौन-सा सही है?",
-  mr: "आधी तुम्ही \"{before}\" असं लिहिलं होतं, पण नंतर \"{after}\". यापैकी काय बरोबर आहे?",
+  hi: "पहले आपने लिखा था \"{before}\", लेकिन बाद में \"{after}\" लिखा। इनमें से कौन-सा सही है?",
+  mr: "आधी तुम्ही \"{before}\" असं लिहिलं होतं, पण नंतर \"{after}\" असं लिहिलं. यापैकी कोणतं बरोबर आहे?",
 };
 
 // Names shown in the language selector.

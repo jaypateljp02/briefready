@@ -78,7 +78,7 @@ Shown after "Could you be more specific?" when an answer is not clear enough.
 
 | English | Hindi | Marathi | OK? |
 | --- | --- | --- | --- |
-| Earlier you wrote "{before}", but later "{after}". Which one is right? | पहले आपने लिखा था "{before}", लेकिन बाद में "{after}"। इनमें से कौन-सा सही है? | आधी तुम्ही "{before}" असं लिहिलं होतं, पण नंतर "{after}". यापैकी काय बरोबर आहे? |  |
+| Earlier you wrote "{before}", but later "{after}". Which one is right? | पहले आपने लिखा था "{before}", लेकिन बाद में "{after}" लिखा। इनमें से कौन-सा सही है? | आधी तुम्ही "{before}" असं लिहिलं होतं, पण नंतर "{after}" असं लिहिलं. यापैकी कोणतं बरोबर आहे? |  |
 
 Other questions (written by the AI or by the freelancer) are translated by the AI when the link is sent. Code accepts a translation only if it is in Devanagari and keeps every word in quotes unchanged; otherwise the field's question from section 3 is used. The freelancer sees which questions were AI-translated before sending.
 
