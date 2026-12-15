@@ -186,3 +186,21 @@ Around the same time, other requests from the test machine failed with connectio
 - "New request" asked for confirmation even when the client link was already closed. It now asks only while the link is still open.
 
 Still planned: 2–3 other people answering a client link on their own phones.
+
+## 9. Accessibility check (axe-core, 360 px)
+
+**How:** axe-core 4.14.1 run through Playwright (Chromium) on a 360 × 800 phone screen, rules WCAG 2.0/2.1 A and AA plus best practice. 8 screens: home, the review screen (Review, Brief, Checklist and Questions tabs, from a real AI review of a conversation), the share panel with a link created, the client page with green and amber feedback and the thank-you message, and a closed link.
+
+**Found, and fixed:**
+
+| Issue | Where | Fix |
+|---|---|---|
+| Light grey text too faint (contrast 2.6:1, needs 4.5:1) | Hints, timestamps, footer-style notes | Darker grey everywhere (contrast ≥ 4.5:1) |
+| No `<main>` landmark | Home, review screen | Page content is inside `<main>` |
+| Checklist and question boxes had no label | Checklist and Questions tabs | Each box is named "Checklist item N" / "Question N" |
+| No top-level heading | Review screen | A heading for screen readers |
+| Highlighted phrases were named differently from their visible words | Review tab (only seen with a real AI review) | The name starts with the visible words, then the field |
+
+**Result on the live site (15 Dec 2026): 0 violations on all 8 screens.** The autosave and Section 8 checks were re-run live afterwards and still pass.
+
+**Also added:** a footer on every screen with a link to the GitHub repo, two lines on how it works ("the AI suggests, our verifier checks every point against your exact words"), and the privacy line. It was checked at 360 px: nothing scrolls sideways. `SETUP.md` and `CLAUDE_CODE_UI_PROMPT.md` moved into `docs/`.
