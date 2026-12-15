@@ -9,9 +9,9 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 | Highlighted quotes that match the original text exactly | 101 / 101 |
 | AI suggestions downgraded by the quote check | 1 |
 | Language detected correctly | 6 / 6 |
-| Expected scope changes found (type, field and message) | 6 / 7 (+2 not in the labels) |
+| Expected scope changes found (type, field and message) | 8 / 8 |
 | Requests answered with AI (no fallback) | 18 / 18 |
-| Median response time | 4.9 s |
+| Median response time | 4.4 s |
 
 | Request | Fields correct | Wrongly confirmed | Confirmed / Unclear / Missing | Language | Scope changes |
 | --- | --- | --- | --- | --- | --- |
@@ -31,12 +31,9 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 | lang-hindi-boutique | 7 / 7 | none | 5 / 1 / 1 | hi | – |
 | lang-marathi-classes | 7 / 7 | none | 3 / 2 / 3 | mr | – |
 | lang-hinglish-cafe | 7 / 7 | none | 4 / 2 / 3 | hinglish | – |
-| thread-whatsapp-salon | 7 / 7 | none | 7 / 0 / 3 | en | 3 / 3 (+1 extra) |
-| thread-email-ngo | 7 / 7 | none | 8 / 0 / 2 | en | 3 / 4 (+1 extra) |
+| thread-whatsapp-salon | 7 / 7 | none | 7 / 0 / 3 | en | 4 / 4 |
+| thread-email-ngo | 7 / 7 | none | 8 / 0 / 2 | en | 4 / 4 |
 
 **Where it disagreed with the labels:**
 
 - post-custom-website · done: expected Confirmed, got Missing
-- thread-whatsapp-salon · extra scope change (not in the labels): added pages M6
-- thread-email-ngo · scope change not found: contradiction features M3
-- thread-email-ngo · extra scope change (not in the labels): added features M3

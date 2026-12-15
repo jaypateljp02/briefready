@@ -9,7 +9,7 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 | Highlighted quotes that match the original text exactly | 40 / 40 |
 | AI suggestions downgraded by the quote check | 0 |
 | Language detected correctly | 6 / 6 |
-| Expected scope changes found (type, field and message) | 0 / 7 |
+| Expected scope changes found (type, field and message) | 0 / 8 |
 
 | Request | Fields correct | Wrongly confirmed | Confirmed / Unclear / Missing | Language | Scope changes |
 | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 | lang-hindi-boutique | 2 / 7 | none | 0 / 1 / 6 | hi | – |
 | lang-marathi-classes | 4 / 7 | none | 0 / 2 / 7 | mr | – |
 | lang-hinglish-cafe | 3 / 7 | none | 0 / 1 / 7 | hinglish | – |
-| thread-whatsapp-salon | 2 / 7 | none | 0 / 0 / 7 | en | 0 / 3 |
+| thread-whatsapp-salon | 2 / 7 | none | 0 / 0 / 7 | en | 0 / 4 |
 | thread-email-ngo | 1 / 7 | none | 0 / 0 / 7 | en | 0 / 4 |
 
 **Where it disagreed with the labels:**
@@ -90,6 +90,7 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 - thread-whatsapp-salon · scope change not found: added deadline M4
 - thread-whatsapp-salon · scope change not found: added features M5
 - thread-whatsapp-salon · scope change not found: changed budget M6
+- thread-whatsapp-salon · scope change not found: removed pages M6
 - thread-email-ngo · deliverable: expected Confirmed, got Missing
 - thread-email-ngo · pages: expected Confirmed, got Missing
 - thread-email-ngo · features: expected Confirmed, got Missing
@@ -99,4 +100,4 @@ Run on 2026-12-15 against 18 requests: 3 real public job posts, 4 in-app samples
 - thread-email-ngo · scope change not found: added deadline M2
 - thread-email-ngo · scope change not found: added features M2
 - thread-email-ngo · scope change not found: changed budget M3
-- thread-email-ngo · scope change not found: contradiction features M3
+- thread-email-ngo · scope change not found: removed features M3

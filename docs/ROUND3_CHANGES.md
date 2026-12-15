@@ -26,11 +26,12 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 
 **Delivered:**
 - A **Conversation** mode that splits WhatsApp exports (Android and iOS formats), email threads (oldest first or reply chains) and plain text into numbered messages, with no AI.
-- A **Scope changes** panel: *Added later (M5)*, *Budget changed (M2 → M5)*, *Contradiction (M7 vs M8)*. Each entry is clickable and jumps to the message and the item.
+- A **Scope changes** panel: *Added later (M5)*, *Budget changed (M2 → M5)*, *Removed (M6): Prices page*, *Contradiction (M7 vs M8)*. Each entry is clickable and jumps to the message and the item.
 - **Brief history** per field (e.g. "₹10,000 (M2) → ₹15,000 (M5)"), with the latest value used. A Scope changes section is included in the Markdown.
 
 **Changes and why:**
 - **Opening burst.** A client often sends their first request as 2–3 quick messages, so the client's messages within 30 minutes of the first requirement count as the starting point, not as "added later". Found in live testing.
+- **"Removed" added after the accuracy eval.** The eval showed "drop the Prices page" labelled *Added later*. Removed is marked only when the later quote has a removal word AND shares a key word with an earlier item of that field (Jay's safety rule), so a first-message "no online payment" is never Removed.
 - **Contradictions are decided by code.** Negation rules ("don't need" vs "do need") run in code, and AI-suggested contradictions are accepted only if both quotes are found. The AI missed a real contradiction in testing, so code now catches it.
 
 ## 3. Hindi, Marathi and Hinglish
@@ -72,7 +73,7 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 
 ## Measured accuracy
 
-The Round 2 eval now has 18 requests: 3 Hindi/Marathi/Hinglish requests and 2 conversations were added. On the live app: **125/126 field statuses match the hand-checked labels, 0 fields wrongly Confirmed, 101/101 quotes exact, 6/6 languages detected, 6/7 expected scope changes found.** See `TESTING.md`, section 2.
+The Round 2 eval now has 18 requests: 3 Hindi/Marathi/Hinglish requests and 2 conversations were added. On the live app: **125/126 field statuses match the hand-checked labels, 0 fields wrongly Confirmed, 101/101 quotes exact, 6/6 languages detected, 8/8 expected scope changes found** (after adding "Removed"; 6/7 before). See `TESTING.md`, section 2.
 
 ## Known limitations
 
@@ -80,7 +81,7 @@ The Round 2 eval now has 18 requests: 3 Hindi/Marathi/Hinglish requests and 2 co
 - **Short Devanagari text with no marker words defaults to Hindi** (e.g. "बजेट किती लागेल?"). The freelancer can still pick मराठी for the client link.
 - **AI-dependent parts vary between runs.** The AI may phrase items differently or miss a requirement; anything it misses shows as Missing. Scope changes depend on the AI giving the right message number for each item.
 - **Translation quality** of AI-written questions is checked only for the client's quoted words and the script, not for meaning. Template questions are fully reviewed.
-- **A request to remove something is shown as "Added later".** For example, "drop the Prices page" appears as *Added later (M6): Remove Prices page*. The message and quote are right, but the label is misleading. "We don't need X" is shown as a contradiction only when it uses the same words as the earlier request; otherwise it also appears as *Added later*. Found by the eval.
+- **Removals need a shared word.** "Removed" is shown only when the removal message names something from the earlier request ("drop the Prices page" after "Home, Services, Prices…"). A removal that uses a different word for the same thing ("skip the rates section") stays *Added later*, still with the right message and quote.
 - **Polling, not push:** answers appear within about 4 s, not instantly.
 - **One-off failures in testing.** Twice during live checks a request failed once (an English client-link save, and a translation call). Neither repeated in later runs (3 client-link runs in a row and repeated translation calls all passed), and both happened around the time of local network resets. When translation fails, the reviewed template questions are used automatically. See `TESTING.md`.
 - **Phone testing is limited:** Jay tested the client page on his own phone, which led to autosave. All scripted checks run at 360 px in Chrome. A check with 2–3 other people is still planned.

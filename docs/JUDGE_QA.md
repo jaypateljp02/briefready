@@ -25,7 +25,7 @@ The AI only *proposes*. Plain JavaScript decides (`src/core/verifier.js`).
 ### 4. What did the AI write, and what did Jay do?
 - Claude (Anthropic) wrote most of the code with Jay, as disclosed in the README and in every commit's co-author line.
 - Jay decided the product, the 3 promised improvements, the verifier-first rule, and every design choice. He reviewed the plan and the code, and checked every Hindi/Marathi word and sentence himself (`docs/LANGUAGE_REVIEW.md`, 8 corrections).
-- Everything is covered by 125 automated tests and live browser checks (`TESTING.md`).
+- Everything is covered by 130 automated tests and live browser checks (`TESTING.md`).
 
 ## Other likely questions
 
@@ -36,7 +36,7 @@ An AI can sound sure and still be wrong. A freelancer quotes a price based on th
 It doesn't work, because the AI doesn't decide what is Confirmed. The request is passed to the AI as data, between markers, and the verifier only accepts items whose quote really appears in the text.
 
 **How do you detect scope changes in a conversation?**
-`src/core/scope.js`. The thread is split into messages by fixed patterns (WhatsApp and email formats). The first message with a requirement is the starting point; the client's messages within 30 minutes of it count as one opening message. After that, a new value for a single-value field (budget, deadline) is a *change*, a new item is *added later*, and a negation ("we don't need…" vs "we do need…") is a *contradiction*. Contradictions the AI suggests are accepted only if both quotes are found.
+`src/core/scope.js`. The thread is split into messages by fixed patterns (WhatsApp and email formats). The first message with a requirement is the starting point; the client's messages within 30 minutes of it count as one opening message. After that, a new value for a single-value field (budget, deadline) is a *change*, a new item is *added later*, a later request to drop something it shares a word with ("drop the Prices page") is *removed*, and a negation ("we don't need…" vs "we do need…") is a *contradiction*. Contradictions the AI suggests are accepted only if both quotes are found.
 
 **How do you know which language it is?**
 `src/core/language.js`, no AI. It looks at how much of the text is in Devanagari, plus lists of common Hindi, Marathi and Hinglish words.
@@ -48,7 +48,7 @@ No. Questions from templates (fields, vague words, contradictions) use hand-writ
 Only for a client link: the project title, the questions and the client's answers, in Upstash Redis (Mumbai). Both keys are deleted automatically after 7 days. The original request and the freelancer's notes are never stored on the server. The last review stays only in the freelancer's browser.
 
 **How did you test it?**
-125 unit tests (`npm test`), an accuracy eval against the live app (125/126 field labels, 0 wrongly Confirmed, 101/101 quotes exact), and scripted browser checks on desktop and at 360 px phone width, including 3 client-link runs in a row on the live site. See `TESTING.md`.
+130 unit tests (`npm test`), an accuracy eval against the live app (125/126 field labels, 0 wrongly Confirmed, 101/101 quotes exact), and scripted browser checks on desktop and at 360 px phone width, including 3 client-link runs in a row on the live site. See `TESTING.md`.
 
 **What are the known limitations?**
 See `docs/ROUND3_CHANGES.md`. In short: the vague-word lists can't cover every phrasing, a Devanagari text with no marker words defaults to Hindi, Hinglish clients get English questions by default, and the AI can still miss a requirement (it then shows as Missing, never as a wrong Confirmed).

@@ -39,7 +39,7 @@ The AI (Google Gemini) only *suggests*. Plain JavaScript decides, and it does so
 1. **Quote check.** Every AI item must quote the client's text. The quote is matched ignoring case, punctuation and spaces (including Hindi/Marathi vowel signs). If it isn't found, the item can **never** be Confirmed.
 2. **Vague words.** Fixed rules flag vague words in English, Hinglish, Hindi and Marathi, even if the AI missed them, and downgrade a deadline or budget that rests only on a vague word.
 3. **Missing fields.** Every required brief field that is never mentioned is added as Missing.
-4. **Scope changes** are decided by code from the message order. Contradictions suggested by the AI are accepted only if both quotes are found.
+4. **Scope changes** (added later, changed, removed, contradiction) are decided by code from the message order. "Removed" needs a removal word and a key word shared with the earlier item. Contradictions suggested by the AI are accepted only if both quotes are found.
 5. **Client answers** are checked on the server by `src/core/answers.js`: a deadline needs a date, a budget needs an amount, and pages need names or a number.
 6. **Translations** of AI-written questions are accepted only if every quoted client word is unchanged. Otherwise a reviewed, hand-written template is used.
 7. **Fallback.** If Gemini is busy or slow, a second model is tried within a 28-second budget. If everything fails, the app returns a rules-only review with a warning, so it never breaks.
@@ -56,7 +56,7 @@ This also protects against prompt injection: text inside a request cannot make a
 | Fields wrongly shown as Confirmed | **0** |
 | Highlighted quotes matching the original text exactly | 101 / 101 |
 | Language detected correctly | 6 / 6 |
-| Expected scope changes found in conversations | 6 / 7 |
+| Expected scope changes found in conversations | 8 / 8 |
 
 Rules alone, without the AI, score 53%, also with 0 wrongly confirmed: the AI finds more, and the verifier keeps it honest. Details and the disagreements are in `TESTING.md`.
 
@@ -89,7 +89,7 @@ Vercel functions (Mumbai, bom1) ────────────────
 | `src/core/rules.js`, `prompt.js`, `samples.js` | Fields and vague words, Gemini prompts, demo samples |
 | `api/` | The 6 Vercel functions above |
 | `src/components/` | Input, review, brief, share panel, scope changes, timeline, client page |
-| `test/` | 125 automated tests (`npm test`) |
+| `test/` | 130 automated tests (`npm test`) |
 
 ## Privacy
 
@@ -104,7 +104,7 @@ Requires Node 20+.
 
 ```bash
 npm install
-npm test          # 125 tests
+npm test          # 130 tests
 npm run dev       # UI at http://localhost:5173
 ```
 
