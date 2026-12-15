@@ -2,6 +2,20 @@
 // kind "thread" switches the input to Conversation mode.
 export const SAMPLES = [
   {
+    name: "Hinglish WhatsApp chat",
+    kind: "thread",
+    text: `14/12/26, 9:12 pm - Rohit (Chai Point): Bhai mujhe apni chai shop ke liye website chahiye, jaldi
+14/12/26, 9:13 pm - Rohit (Chai Point): Home, Menu aur Contact page chahiye. Budget 8000 hai, sasta rakhna
+14/12/26, 9:20 pm - Jay: Done! Logo aur photos aap doge?
+14/12/26, 9:26 pm - Rohit (Chai Point): Haan logo main bhej dunga
+15/12/26, 10:05 am - Rohit (Chai Point): Ek Gallery page bhi add kar do, customers ke photos ke liye
+15/12/26, 6:40 pm - Rohit (Chai Point): Budget 12000 tak kar sakte hain, but 25 December tak live chahiye`,
+  },
+  {
+    name: "Marathi request",
+    text: "नमस्कार, आम्हाला आमच्या मिसळ हॉटेलसाठी एक वेबसाइट हवी आहे. मेनू, फोटो गॅलरी आणि संपर्क पेज पाहिजे. ऑनलाइन टेबल बुकिंग असेल तर छान. बजेट ₹20,000 आहे आणि काम लवकर पूर्ण व्हायला हवं.",
+  },
+  {
     name: "Bakery WhatsApp chat",
     kind: "thread",
     text: `12/12/26, 10:15 pm - Priya (Sweet Crumbs): Hi! I need a website for my bakery, Sweet Crumbs.
@@ -53,4 +67,11 @@ Also add a leave request form. Since the scope grew, the deadline moves to 23 De
     name: "Redesign request",
     text: "Our current site looks old. Make it clean and professional, similar to our competitor's site, and fast. Should we add online booking? Let us know.",
   },
+];
+
+// The one-click samples in the "Try it in 1 minute" box, with the label shown there.
+export const QUICK_TRY = [
+  { label: "English request", sample: "Bakery website" },
+  { label: "Hinglish WhatsApp chat", sample: "Hinglish WhatsApp chat" },
+  { label: "मराठी request (Marathi)", sample: "Marathi request" },
 ];

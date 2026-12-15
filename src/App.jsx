@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import InputPanel from "./components/InputPanel.jsx";
 import ReviewPanel from "./components/ReviewPanel.jsx";
-import { SAMPLES } from "./core/samples.js";
+import { SAMPLES, QUICK_TRY } from "./core/samples.js";
 import { MAX_INPUT_CHARS } from "./core/rules.js";
 import { MAX_THREAD_CHARS } from "./core/thread.js";
 
@@ -40,8 +40,10 @@ export default function App() {
     }
   }, [review, fields, checklist, questions, link]);
 
-  const handleSubmit = async () => {
-    const text = requestText.trim();
+  // textArg/modeArg: used by the one-click samples, which review at once.
+  const handleSubmit = async (textArg, modeArg) => {
+    const text = (typeof textArg === "string" ? textArg : requestText).trim();
+    const useMode = modeArg || mode;
     if (!text) return;
     setLoading(true);
     setError(null);
@@ -49,7 +51,7 @@ export default function App() {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request: text, mode }),
+        body: JSON.stringify({ request: text, mode: useMode }),
       });
       let data = null;
       try {
@@ -120,7 +122,14 @@ export default function App() {
     <InputPanel
       value={requestText}
       onChange={setRequestText}
-      onSubmit={handleSubmit}
+      onSubmit={() => handleSubmit()}
+      quickTry={QUICK_TRY.map((q) => ({ ...q, sample: SAMPLES.find((s) => s.name === q.sample) }))}
+      onQuickTry={(sample) => {
+        const m = sample.kind === "thread" ? "thread" : "single";
+        setMode(m);
+        setRequestText(sample.text);
+        handleSubmit(sample.text, m);
+      }}
       loading={loading}
       error={error}
       samples={SAMPLES}

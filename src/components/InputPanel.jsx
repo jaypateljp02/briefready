@@ -8,7 +8,7 @@ const PLACEHOLDERS = {
   thread: "Paste a WhatsApp chat export or an email thread, e.g.\n12/12/26, 10:15 pm - Priya: Need a bakery website, budget ₹10,000\n13/12/26, 9:05 am - Priya: Can we add a Gallery page?",
 };
 
-export default function InputPanel({ value, onChange, onSubmit, loading, error, samples, maxChars, mode, onModeChange, onSample }) {
+export default function InputPanel({ value, onChange, onSubmit, loading, error, samples, maxChars, mode, onModeChange, onSample, quickTry = [], onQuickTry }) {
   const canSubmit = value.trim().length > 0 && !loading;
 
   return (
@@ -18,6 +18,28 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         Paste a client request. Get a draft brief that separates what&rsquo;s confirmed from what&rsquo;s unclear or
         missing — without guessing.
       </p>
+
+      <section aria-labelledby="try-title" className="mt-6 rounded-lg border border-green-200 bg-green-50/60 p-4">
+        <h2 id="try-title" className="font-semibold text-slate-900">Try it in 1 minute</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-700">
+          <li>Click a sample below. It is reviewed at once: every point is Confirmed (with the client&rsquo;s exact words), Unclear or Missing.</li>
+          <li>Open the <b>Questions</b> tab, pick the client&rsquo;s language, click <b>Send to client</b>, then <b>Open client view</b>.</li>
+          <li>Answer as the client in the new tab and watch the Brief fill in, live. Vague answers like &ldquo;jaldi&rdquo; stay Unclear.</li>
+        </ol>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {quickTry.map((q) => (
+            <button
+              key={q.label}
+              type="button"
+              disabled={loading}
+              onClick={() => onQuickTry(q.sample)}
+              className="rounded-md bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+            >
+              {q.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div role="radiogroup" aria-label="What are you pasting?" className="mt-6 inline-flex rounded-md border border-slate-300 p-0.5">
         {MODES.map((m) => (
