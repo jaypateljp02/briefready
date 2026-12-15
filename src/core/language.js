@@ -5,7 +5,7 @@
 
 // Common words that are frequent in one language and rare in the other.
 const MARATHI_MARKERS = ["आहे", "आहेत", "पाहिजे", "करायचं", "करायचे", "लवकर", "आणि", "आम्हाला", "मला", "हवं", "हवे", "नाही", "आमच्या", "आमचा", "कसं", "काय"];
-const HINDI_MARKERS = ["है", "हैं", "चाहिए", "करना", "और", "हमें", "मुझे", "के", "की", "का", "नहीं", "लिए", "हम", "क्या", "जल्दी"];
+const HINDI_MARKERS = ["है", "हैं", "चाहिए", "करना", "और", "हमें", "मुझे", "के", "की", "नहीं", "लिए", "हम", "क्या", "जल्दी"];
 // Hindi written in Roman letters.
 const HINGLISH_MARKERS = ["hai", "hain", "chahiye", "chaiye", "karna", "karo", "bhai", "mujhe", "humein", "hume", "hamein", "jaldi", "accha", "acha",
   "kya", "nahi", "nahin", "aur", "liye", "bhi", "toh", "wala", "wali", "sasta", "thoda", "kuch", "kar", "dena", "chahte", "yaar", "ji"];

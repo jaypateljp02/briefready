@@ -40,6 +40,58 @@ const AMOUNT_PATTERNS = [
 const PAGE_COUNT = new RegExp(`\\b(?:\\d+|${NUMBER_WORDS})[\\s-]*(?:pages?|screens?|pager)\\b`, "i");
 const PAGE_NAMES = /\b(?:home|homepage|about|menu|contact|gallery|services?|blog|shop|store|faq|pricing|portfolio|team|login|sign ?up|dashboard|checkout|cart|products?|booking|landing|careers?|testimonials?|reviews?|news|events?)\b/i;
 
+// ---------- Hindi / Marathi / Hinglish answers (reviewed by Jay, 15 Dec 2026) ----------
+export const INDIAN_ANSWER_WORDS = {
+  months: {
+    hindi: ["जनवरी", "फ़रवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "सितम्बर", "अक्टूबर", "नवंबर", "नवम्बर", "दिसंबर", "दिसम्बर"],
+    marathi: ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+  },
+  numberWords: {
+    hinglish: ["ek", "do", "teen", "char", "paanch", "panch", "das"],
+    hindi: ["एक", "दो", "तीन", "चार", "पाँच", "पांच", "दस"],
+    marathi: ["एक", "दोन", "तीन", "चार", "पाच", "दहा"],
+  },
+  timeUnits: {
+    hinglish: ["din", "hafte", "hafta", "mahine", "mahina"],
+    hindi: ["दिन", "हफ़्ते", "हफ्ते", "हफ़्ता", "हफ्ता", "सप्ताह", "महीने", "महीना"],
+    marathi: ["दिवस", "दिवसांत", "दिवसात", "आठवडे", "आठवड्यात", "आठवडा", "महिने", "महिन्यात", "महिना"],
+  },
+  amountWords: {
+    hinglish: ["hazaar", "hazar", "lakh", "rupaye", "rupay"],
+    hindi: ["हज़ार", "हजार", "लाख", "रुपये", "रुपए"],
+    marathi: ["हजार", "लाख", "रुपये"],
+  },
+  pageWords: {
+    hindi: ["पेज", "पेजेस", "पन्ने", "स्क्रीन"],
+    marathi: ["पेज", "पेजेस", "पानं", "स्क्रीन"],
+  },
+  pageNames: {
+    hindi: ["होम", "मेनू", "संपर्क", "गैलरी", "हमारे बारे में"],
+    marathi: ["होम", "मेनू", "संपर्क", "गॅलरी", "आमच्याबद्दल"],
+  },
+  nonAnswers: {
+    hinglish: ["pata nahi", "pata nhi", "malum nahi", "kuch bhi", "kuchh bhi", "aap dekh lo"],
+    hindi: ["पता नहीं", "मालूम नहीं", "कुछ भी", "आप देख लीजिए"],
+    marathi: ["माहीत नाही", "माहिती नाही", "काहीही", "तुम्ही ठरवा"],
+  },
+};
+
+const all = (group) => [...new Set(Object.values(group).flat())];
+// Whole word in any script (\b only understands English letters).
+const word = (list) => `(?<![\\p{L}\\p{M}])(?:${list.join("|")})(?![\\p{L}\\p{M}])`;
+const IN_MONTHS = all(INDIAN_ANSWER_WORDS.months);
+const IN_NUMBERS = all(INDIAN_ANSWER_WORDS.numberWords);
+
+DATE_PATTERNS.push(
+  new RegExp(`\\d{1,2}\\s*${word(IN_MONTHS)}`, "iu"), // 20 जनवरी, 20 जानेवारी
+  new RegExp(`${word(IN_MONTHS)}\\s*\\d{1,2}(?!\\d)`, "iu"), // जनवरी 20
+  new RegExp(`(?:\\d+|${word(IN_NUMBERS)})\\s*${word(all(INDIAN_ANSWER_WORDS.timeUnits))}`, "iu"), // 3 हफ़्ते, do hafte
+);
+AMOUNT_PATTERNS.push(new RegExp(`\\d[\\d,.]*\\s*${word(all(INDIAN_ANSWER_WORDS.amountWords))}`, "iu")); // 15 हज़ार
+const IN_PAGE_COUNT = new RegExp(`(?:\\d+|${word(IN_NUMBERS)})\\s*${word(all(INDIAN_ANSWER_WORDS.pageWords))}`, "iu");
+const IN_PAGE_NAMES = new RegExp(word(all(INDIAN_ANSWER_WORDS.pageNames)), "iu");
+for (const w of all(INDIAN_ANSWER_WORDS.nonAnswers)) NON_ANSWERS.add(w.toLowerCase());
+
 const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|in|org|net|io|co|app|dev)\b/i;
 
 const STOP_WORDS = new Set([
@@ -56,14 +108,15 @@ function result(status, code, vars = {}) {
 }
 
 // field: a brief field id (deadline, budget, pages, ...). text: the client's answer.
+// language (optional): the language the questions were sent in, for language-specific words.
 // Returns { status: "Confirmed" | "Unclear", code, reason, term? }.
-export function verifyAnswer(field, text) {
+export function verifyAnswer(field, text, language) {
   // Devanagari digits become 0-9 for the checks below ("२० जनवरी", "₹१५,०००").
   const answer = toAsciiDigits(String(text ?? "").slice(0, MAX_ANSWER_CHARS).trim());
   const plain = answer.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
   if (NON_ANSWERS.has(plain)) return result("Unclear", "no_answer");
 
-  const vague = findVagueTerms(answer);
+  const vague = findVagueTerms(answer, language);
   const vagueResult = () => result("Unclear", "vague", { term: vague[0].text });
 
   if (field === "deadline") {
@@ -75,7 +128,7 @@ export function verifyAnswer(field, text) {
     return vague.length ? vagueResult() : result("Unclear", "need_amount");
   }
   if (field === "pages") {
-    if (PAGE_COUNT.test(answer) || PAGE_NAMES.test(answer)) return result("Confirmed", "ok");
+    if (PAGE_COUNT.test(answer) || PAGE_NAMES.test(answer) || IN_PAGE_COUNT.test(answer) || IN_PAGE_NAMES.test(answer)) return result("Confirmed", "ok");
     return vague.length ? vagueResult() : result("Unclear", "need_pages");
   }
 

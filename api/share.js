@@ -8,7 +8,7 @@ import { FIELD_IDS } from "../src/core/rules.js";
 import { LANGUAGES } from "../src/core/i18n.js";
 
 export const MAX_QUESTIONS = 12;
-export const MAX_QUESTION_CHARS = 240;
+export const MAX_QUESTION_CHARS = 400; // Devanagari questions with quoted words run longer
 export const MAX_TITLE_CHARS = 80;
 
 export default async function handler(req, res) {

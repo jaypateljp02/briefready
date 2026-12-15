@@ -69,9 +69,17 @@ function escapeRegex(s) {
 }
 
 // Finds vague words in the request. Longer phrases win over shorter overlapping ones.
-export function findVagueTerms(request) {
+// language: "en" | "hi" | "mr" | "hinglish"; detected from the text if not given.
+// Some words only count in some languages (e.g. "भारी" = "great" in Marathi, "heavy" in
+// Hindi; "mast" is also an English word), listed in the term's "languages".
+export function findVagueTerms(request, language) {
   const hits = [];
-  for (const { term, question } of VAGUE_TERMS) {
+  let lang = language;
+  for (const { term, question, languages } of VAGUE_TERMS) {
+    if (languages) {
+      lang ??= detectLanguage(request);
+      if (!languages.includes(lang)) continue;
+    }
     // Whole words only; \p{M} so a vowel sign right after a match still counts as "inside a word".
     const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${escapeRegex(term)}(?![\\p{L}\\p{M}\\p{N}])`, "giu");
     for (const m of request.matchAll(re)) {
@@ -118,7 +126,8 @@ function locateInMessage(text, messages, messageNo, quote) {
 export function buildReview(request, ai, options = {}) {
   const text = String(request || "");
   const messages = Array.isArray(options.messages) && options.messages.length ? options.messages : null;
-  const vague = findVagueTerms(text);
+  const language = detectLanguage(text);
+  const vague = findVagueTerms(text, language);
   const items = [];
   const seen = new Set();
 
@@ -247,7 +256,7 @@ export function buildReview(request, ai, options = {}) {
       unverified: items.filter((i) => i.source === "ai-unverified").length,
     },
     mode: ai ? "ai+rules" : "rules-only",
-    language: detectLanguage(text),
+    language,
   };
   if (messages) {
     review.messages = messages;
@@ -273,17 +282,22 @@ function questionKey(q) {
 function buildQuestions(items, fields, ai, changes = []) {
   const out = [];
   const keys = new Set();
-  const add = (question, field) => {
+  // source says where a question came from, so it can be sent in Hindi/Marathi:
+  // "template" / "vague" / "contradiction" use hand-written translations (i18n.js),
+  // "ai" (and questions the freelancer edits) are translated by /api/translate.
+  const add = (question, field, source, extra = {}) => {
     if (!question || out.length >= MAX_QUESTIONS) return;
     const k = questionKey(question);
     if (!k || keys.has(k)) return;
     keys.add(k);
-    out.push({ question: question.trim(), field });
+    out.push({ question: question.trim(), field, source, ...extra });
   };
 
   // A verified contradiction is the most important thing to clear up.
   for (const c of changes) {
-    if (c.type === "contradiction") add(`Earlier you wrote "${c.otherQuote}", but later "${c.quote}". Which one is right?`, c.field);
+    if (c.type === "contradiction") {
+      add(`Earlier you wrote "${c.otherQuote}", but later "${c.quote}". Which one is right?`, c.field, "contradiction", { before: c.otherQuote, after: c.quote });
+    }
   }
 
   // One question per open field, most important field first.
@@ -298,10 +312,12 @@ function buildQuestions(items, fields, ai, changes = []) {
     const fromAi = aiQs.find((q) => q.field === f.id);
     const fromVague = items.find((it) => it.field === f.id && it.question);
     const fallback = BRIEF_FIELDS.find((x) => x.id === f.id).question;
-    add(fromAi?.question || fromVague?.question || fallback, f.id);
+    if (fromAi) add(fromAi.question, f.id, "ai");
+    else if (fromVague) add(fromVague.question, f.id, "vague", { term: fromVague.quote });
+    else add(fallback, f.id, "template");
   }
   // Then any other AI questions, in the AI's order.
-  for (const q of aiQs) add(q.question, q.field);
+  for (const q of aiQs) add(q.question, q.field, "ai");
 
   return out.map((q, i) => ({ priority: i + 1, ...q }));
 }

@@ -9,6 +9,7 @@ import SharePanel from "./SharePanel.jsx";
 import Timeline from "./Timeline.jsx";
 import ScopeChanges from "./ScopeChanges.jsx";
 import { useClientLink } from "../useClientLink.js";
+import { useClientQuestions } from "../useClientQuestions.js";
 import { applyClientAnswers, answerProgress, shareTitle } from "../core/clientAnswers.js";
 import { LANGUAGE_NAMES } from "../core/language.js";
 
@@ -18,6 +19,9 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
   const [activeTab, setActiveTab] = useState("Review");
   const [focused, setFocused] = useState(null);
   const clientLink = useClientLink(link, setLink);
+  // Hindi or Marathi requests default to that language; Hinglish is written in Roman script, so English.
+  const [clientLang, setClientLang] = useState(["hi", "mr"].includes(review.language) ? review.language : "en");
+  const preview = useClientQuestions(questions, clientLang);
 
   // What the Brief shows: the freelancer's fields plus verified client answers.
   const shownFields = useMemo(() => applyClientAnswers(fields, link?.questions, link?.answers), [fields, link]);
@@ -147,7 +151,10 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
               <SharePanel
                 link={link}
                 questions={questions}
-                onSend={() => clientLink.send(shareTitle(shownFields), questions)}
+                lang={clientLang}
+                setLang={setClientLang}
+                preview={preview}
+                onSend={() => preview.list && clientLink.send(shareTitle(shownFields), preview.list, clientLang)}
                 onClose={clientLink.close}
                 onDiscard={discardLink}
                 busy={clientLink.busy}
