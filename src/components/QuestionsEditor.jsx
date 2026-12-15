@@ -50,9 +50,10 @@ export default function QuestionsEditor({ questions, onChange }) {
       <ol className="space-y-2">
         {questions.map((q, idx) => (
           <li key={idx} className="flex items-center gap-2">
-            <span className="w-5 shrink-0 text-right text-sm text-slate-400">{idx + 1}.</span>
+            <span className="w-5 shrink-0 text-right text-sm text-slate-500">{idx + 1}.</span>
             <input
               type="text"
+              aria-label={`Question ${idx + 1}`}
               value={q.question}
               onChange={(e) => updateText(idx, e.target.value)}
               className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500"
@@ -62,7 +63,7 @@ export default function QuestionsEditor({ questions, onChange }) {
               onClick={() => move(idx, -1)}
               disabled={idx === 0}
               aria-label="Move up"
-              className="rounded px-1.5 py-1 text-sm text-slate-400 hover:bg-slate-100 disabled:opacity-30"
+              className="rounded px-1.5 py-1 text-sm text-slate-500 hover:bg-slate-100 disabled:opacity-30"
             >
               ↑
             </button>
@@ -71,7 +72,7 @@ export default function QuestionsEditor({ questions, onChange }) {
               onClick={() => move(idx, 1)}
               disabled={idx === questions.length - 1}
               aria-label="Move down"
-              className="rounded px-1.5 py-1 text-sm text-slate-400 hover:bg-slate-100 disabled:opacity-30"
+              className="rounded px-1.5 py-1 text-sm text-slate-500 hover:bg-slate-100 disabled:opacity-30"
             >
               ↓
             </button>
@@ -79,7 +80,7 @@ export default function QuestionsEditor({ questions, onChange }) {
               type="button"
               onClick={() => remove(idx)}
               aria-label={`Delete question ${idx + 1}`}
-              className="rounded px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-red-600"
+              className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-red-600"
             >
               ×
             </button>

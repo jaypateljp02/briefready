@@ -211,7 +211,7 @@ export default function ClientPage({ id }) {
                 className="mt-2 w-full rounded-md border border-slate-300 p-3 text-base focus:outline-2 focus:outline-offset-1 focus:outline-slate-500 disabled:bg-slate-50"
               />
               {draft.length > MAX_ANSWER_CHARS - 50 && (
-                <p className="text-right text-xs text-slate-400">{draft.length} / {MAX_ANSWER_CHARS}</p>
+                <p className="text-right text-xs text-slate-500">{draft.length} / {MAX_ANSWER_CHARS}</p>
               )}
               <div className="mt-2 min-h-6" aria-live="polite">
                 {saving[q.qid] ? (
@@ -267,7 +267,7 @@ function Shell({ children, lang }) {
   return (
     <main className="mx-auto max-w-xl px-4 py-6 sm:py-10">
       {children}
-      <p className="mt-8 text-center text-xs text-slate-400">{t(lang, "client.footer")}</p>
+      <p className="mt-8 text-center text-xs text-slate-500">{t(lang, "client.footer")}</p>
     </main>
   );
 }

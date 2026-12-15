@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import InputPanel from "./components/InputPanel.jsx";
+import Footer from "./components/Footer.jsx";
 import ReviewPanel from "./components/ReviewPanel.jsx";
 import { SAMPLES, QUICK_TRY } from "./core/samples.js";
 import { MAX_INPUT_CHARS } from "./core/rules.js";
@@ -102,6 +103,7 @@ export default function App() {
 
   if (review) {
     return (
+      <>
       <ReviewPanel
         review={review}
         fields={fields}
@@ -115,10 +117,13 @@ export default function App() {
         onNewRequest={handleNewRequest}
         onEditRequest={handleEditRequest}
       />
+      <Footer />
+      </>
     );
   }
 
   return (
+    <>
     <InputPanel
       value={requestText}
       onChange={setRequestText}
@@ -141,5 +146,7 @@ export default function App() {
         setRequestText(sample.text);
       }}
     />
+    <Footer />
+    </>
   );
 }

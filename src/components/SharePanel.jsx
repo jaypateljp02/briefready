@@ -168,7 +168,7 @@ export default function SharePanel({ link, questions, lang, setLang, preview, on
                   {a.status}
                 </span>
               ) : (
-                <span className="ml-2 text-xs text-slate-400">waiting</span>
+                <span className="ml-2 text-xs text-slate-500">waiting</span>
               )}
               {q.original && <div className="ml-4 text-xs text-slate-500">{q.original}</div>}
               {a && <div className="ml-4 text-slate-600">“{a.text}”{a.status !== "Confirmed" ? ` (${a.reason})` : ""}</div>}

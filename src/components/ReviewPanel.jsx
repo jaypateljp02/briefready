@@ -61,7 +61,8 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
   const { counts, warning } = review;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-8">
+      <h1 className="sr-only">BriefReady review of the client {review.messages ? "conversation" : "request"}</h1>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
           <span className="rounded-full bg-green-100 px-3 py-1 text-green-800">{counts.confirmed} confirmed</span>
@@ -176,6 +177,6 @@ export default function ReviewPanel({ review, fields, setFields, checklist, setC
       </div>
 
       <CopyBar review={review} fields={shownFields} checklist={checklist} questions={questions} clientAnswers={clientAnswers} />
-    </div>
+    </main>
   );
 }

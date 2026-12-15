@@ -34,7 +34,7 @@ export default function Timeline({ review, focused, onHighlightClick, onItemClic
                   <li key={idx}>
                     <button type="button" onClick={() => onItemClick(idx)} className="flex w-full flex-wrap items-center gap-1.5 rounded px-1 text-left text-sm hover:bg-slate-50">
                       <ChangeBadge item={it} showMessage={false} />
-                      <span className={it.superseded ? "text-slate-400 line-through" : "text-slate-800"}>{it.text}</span>
+                      <span className={it.superseded ? "text-slate-500 line-through" : "text-slate-800"}>{it.text}</span>
                       <span className={`text-xs ${it.label === "Confirmed" ? "text-green-700" : "text-amber-700"}`}>({it.label})</span>
                     </button>
                   </li>

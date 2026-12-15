@@ -39,6 +39,7 @@ export default function ChecklistEditor({ checklist, onChange }) {
             />
             <input
               type="text"
+              aria-label={`Checklist item ${idx + 1}`}
               value={item.text}
               onChange={(e) => updateText(idx, e.target.value)}
               className="flex-1 rounded-md border border-slate-300 px-2 py-1 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500"
@@ -47,7 +48,7 @@ export default function ChecklistEditor({ checklist, onChange }) {
               type="button"
               onClick={() => remove(idx)}
               aria-label={`Delete "${item.text}"`}
-              className="rounded px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-red-600"
+              className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-red-600"
             >
               ×
             </button>

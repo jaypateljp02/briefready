@@ -31,7 +31,7 @@ export default function ItemList({ items, focused, onItemClick }) {
         return (
           <div key={group.label}>
             <h3 className="mb-2 text-sm font-semibold text-slate-700">
-              {group.label} <span className="text-slate-400">({rows.length})</span>
+              {group.label} <span className="text-slate-500">({rows.length})</span>
             </h3>
             <ul className="space-y-2">
               {rows.map(({ it, idx }) => {
@@ -67,7 +67,7 @@ export default function ItemList({ items, focused, onItemClick }) {
                       </div>
                       <p className="mt-1 text-sm text-slate-800">{it.text}</p>
                       {it.quote && <p className="mt-1 text-sm italic text-slate-600">&ldquo;{it.quote}&rdquo;</p>}
-                      {it.note && <p className="mt-1 text-xs text-slate-400">{it.note}</p>}
+                      {it.note && <p className="mt-1 text-xs text-slate-500">{it.note}</p>}
                     </div>
                   </li>
                 );

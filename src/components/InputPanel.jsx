@@ -12,7 +12,7 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
   const canSubmit = value.trim().length > 0 && !loading;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <main className="mx-auto max-w-2xl px-4 py-10">
       <h1 className="text-3xl font-bold text-slate-900">BriefReady</h1>
       <p className="mt-2 text-slate-600">
         Paste a client request. Get a draft brief that separates what&rsquo;s confirmed from what&rsquo;s unclear or
@@ -74,7 +74,7 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         placeholder={PLACEHOLDERS[mode]}
         className="mt-3 w-full rounded-md border border-slate-300 p-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-slate-500"
       />
-      <div className="mt-1 text-right text-xs text-slate-400">
+      <div className="mt-1 text-right text-xs text-slate-500">
         {value.length} / {maxChars}
       </div>
 
@@ -91,7 +91,7 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
         ))}
       </div>
 
-      <p className="mt-4 text-xs text-slate-400">
+      <p className="mt-4 text-xs text-slate-500">
         Your text is sent to an AI model for analysis and is not stored on our server. Your last review stays only in
         this browser until you click &ldquo;New request&rdquo;. Remove phone numbers, emails or prices you don&rsquo;t
         want to share.
@@ -114,6 +114,6 @@ export default function InputPanel({ value, onChange, onSubmit, loading, error, 
       <p aria-live="polite" className="mt-2 text-sm text-slate-500">
         {loading ? "Reviewing… usually takes 2–5 seconds." : "Usually takes 2–5 seconds."}
       </p>
-    </div>
+    </main>
   );
 }
