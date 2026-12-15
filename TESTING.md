@@ -158,6 +158,27 @@ Around the same time, other requests from the test machine failed with connectio
 | Expired or unknown link | Client sees a friendly "link expired" page | `api.test.js`, browser |
 | Slow network on the client page | "Loading…" at once; after 15 s an error with "Try again" | Browser (Section 1 checks) |
 
-## 8. Real-user check
+## 8. Real-user check, and what changed because of it
 
-Not done yet: planned with 2–3 people answering a client link on their own phones.
+**Jay's test on his own phone (15 Dec 2026):** answering as the client, *"having to tap Save after every answer is annoying."*
+
+**Changed after real-user phone testing:**
+- **Autosave.** Each answer saves 10 seconds after the client stops typing, and when they leave the box, but only if the text changed and isn't empty. The client sees "Checking…", then the same green or amber result as before.
+- **One "Send all answers" button** at the bottom (सभी जवाब भेजें / सगळी उत्तरं पाठवा) instead of a Save button under every question. It saves anything not saved yet, waits for saves already running, then shows "All done" or how many questions are still open.
+- **Switching apps or closing the page** sends a waiting answer at once (fetch `keepalive`), so it isn't lost.
+- **Rate limit.** Answers are never sent per keystroke, and never twice for the same text. Answering 4 questions took 5 saves, far below the limit of 30 a minute.
+
+**Tested at 360 px, locally and on the live site: 18 checks, all passed.**
+- Nothing is sent while typing or within 8 s of the last key; one save about 10 s after typing stopped ("ASAP" → amber).
+- Leaving the box saves at once ("20 January" → green). Leaving it again without a change sends nothing, and an empty answer is never sent.
+- "Send all answers" saved the 2 unsaved answers once each and said 1 question was still open; the waiting timers did not send them again.
+- Page hidden → the waiting answer was sent at once. All answered → "All done".
+- The freelancer received all 4 verified answers.
+- Hindi page: the button and the thank-you message are in Hindi, and "जल्दी चाहिए" stays Unclear.
+- The full English client-link flow was re-run live with autosave: vague answer seen by the freelancer after 2.4 s, confirmed after 3.9 s.
+
+**Bugs found while testing the change, and fixed:**
+- Tapping "Send all answers" first took focus from the text box. That started a save, the save disabled the button, and the tap was lost (the client would have needed to tap twice). The button now stays enabled, and "Send all" waits for any save already running.
+- "New request" asked for confirmation even when the client link was already closed. It now asks only while the link is still open.
+
+Still planned: 2–3 other people answering a client link on their own phones.

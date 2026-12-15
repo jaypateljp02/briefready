@@ -77,7 +77,7 @@ export default function App() {
 
   // Leaving a review that has a client link: the link keeps working, but this screen stops following it.
   const okToLeave = () =>
-    !link || window.confirm("You have a client link open. Starting over means this screen stops showing its answers. Continue?");
+    !link || link.closed || link.expired || window.confirm("You have a client link open. Starting over means this screen stops showing its answers. Continue?");
 
   // Back to the input with the same text (and mode), to fix it and review again.
   const handleEditRequest = () => {

@@ -10,7 +10,7 @@ In Round 2 we promised exactly three improvements. All three are delivered and l
 
 **Delivered:**
 - **Send to client** on the Questions tab gives a QR code, Copy link, Share on WhatsApp and **Open client view** (for judges on one laptop).
-- Mobile-first client page with no login. Every answer is checked on the server by `verifyAnswer` (no AI): "ASAP" stays Unclear with a reason, "20 January" is Confirmed.
+- Mobile-first client page with no login. Answers **save themselves** 10 s after the client stops typing or when they leave the box, with one "Send all answers" button at the end (changed after Jay's real-phone test; see `TESTING.md`, section 8). Every answer is checked on the server by `verifyAnswer` (no AI): "ASAP" stays Unclear with a reason, "20 January" is Confirmed.
 - The freelancer's Brief updates within about 4 seconds, with a green flash, "Answered by client" and the time. Live checks measured 1.4–4.4 s.
 - Stop accepting answers, send a new link, and the page reloads without losing the link.
 - **Security:** unguessable 16-character ids; a secret owner token, stored only as a SHA-256 hash and compared in constant time; rate limits; answers limited to 500 characters.
@@ -83,4 +83,4 @@ The Round 2 eval now has 18 requests: 3 Hindi/Marathi/Hinglish requests and 2 co
 - **A request to remove something is shown as "Added later".** For example, "drop the Prices page" appears as *Added later (M6): Remove Prices page*. The message and quote are right, but the label is misleading. "We don't need X" is shown as a contradiction only when it uses the same words as the earlier request; otherwise it also appears as *Added later*. Found by the eval.
 - **Polling, not push:** answers appear within about 4 s, not instantly.
 - **One-off failures in testing.** Twice during live checks a request failed once (an English client-link save, and a translation call). Neither repeated in later runs (3 client-link runs in a row and repeated translation calls all passed), and both happened around the time of local network resets. When translation fails, the reviewed template questions are used automatically. See `TESTING.md`.
-- **Not tested on physical phones** by us; tested at 360 px phone width in a real Chrome browser. A real-user check with 2–3 people is planned if time allows.
+- **Phone testing is limited:** Jay tested the client page on his own phone, which led to autosave. All scripted checks run at 360 px in Chrome. A check with 2–3 other people is still planned.
